@@ -1,0 +1,59 @@
+{
+    "name": "capell-app/theme-knowledge",
+    "description": "Capell theme for documentation and help sites with a folding page tree, in-article contents list, changelog and API tables in a light and a dark look.",
+    "type": "library",
+    "license": "proprietary",
+    "require": {
+        "php": "^8.4",
+        "capell-app/core": "^1.0.87",
+        "capell-app/theme-foundation": "^1.0",
+        "capell-app/frontend": "^1.0",
+        "capell-app/layout-builder": "^1.0"
+    },
+    "suggest": {
+        "capell-app/form-builder": "Enables reader feedback and contact forms.",
+        "capell-app/knowledge-base": "Provides knowledge-base content for the theme."
+    },
+    "require-dev": {
+        "pestphp/pest": "^3.0|^1.0 || ^4.0 || ^5.0",
+        "phpunit/phpunit": "^10.0 || ^11.0 || ^12.0 || ^13.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Capell\\ThemeKnowledge\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Capell\\ThemeKnowledge\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider"
+            ]
+        },
+        "branch-alias": {
+            "dev-main": "1.x-dev"
+        }
+    },
+    "homepage": "https://github.com/capell-app/theme-knowledge",
+    "keywords": [
+        "capell",
+        "cms",
+        "laravel",
+        "theme"
+    ],
+    "authors": [
+        {
+            "name": "Capell Team",
+            "email": "team@capell.app",
+            "role": "Developer"
+        }
+    ],
+    "support": {
+        "source": "https://github.com/capell-app/capell-packages",
+        "docs": "https://docs.capell.app/packages/theme-knowledge"
+    }
+}

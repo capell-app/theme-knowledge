@@ -1,0 +1,233 @@
+{
+    "manifest-version": 3,
+    "name": "capell-app/theme-knowledge",
+    "slug": "theme-knowledge",
+    "displayName": "Theme Knowledge",
+    "kind": "theme",
+    "capellApiVersion": "^1.0",
+    "version": "1.0.0",
+    "launchStatus": "hidden",
+    "description": "A reading theme for docs sites, with a page tree, API tables and release notes in a light and a dark look, and a search box when Search is on.",
+    "product": {
+        "group": "Capell Themes",
+        "tier": "premium",
+        "bundle": "themes"
+    },
+    "namespace": "Capell\\ThemeKnowledge",
+    "surfaces": ["frontend"],
+    "dependencies": {
+        "requires": [
+            "capell-app/core",
+            "capell-app/theme-foundation",
+            "capell-app/frontend",
+            "capell-app/layout-builder"
+        ],
+        "supports": ["capell-app/form-builder", "capell-app/knowledge-base"],
+        "conflicts": []
+    },
+    "providers": {
+        "metadata": ["Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider"],
+        "install": [
+            "Capell\\ThemeKnowledge\\Providers\\ConsoleServiceProvider"
+        ],
+        "runtime": ["Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider"],
+        "admin": [],
+        "frontend": []
+    },
+    "contributes": [
+        {
+            "type": "admin-page",
+            "label": "Manage theme sites",
+            "class": "Capell\\ThemeKnowledge\\Manifest\\ThemeManagementPageContribution",
+            "pageClass": "Capell\\Marketplace\\Filament\\Pages\\ThemeExtensionPage",
+            "pageParameters": {
+                "themeKey": "knowledge"
+            },
+            "labelKey": "capell-marketplace::marketplace.theme_extension.management_entry_label"
+        }
+    ],
+    "uninstall": {
+        "dataBehaviour": "keeps"
+    },
+    "database": {
+        "migrations": false,
+        "settings": false,
+        "requiredTables": []
+    },
+    "commands": {
+        "install": null,
+        "setup": null,
+        "demo": "capell:theme-knowledge-demo",
+        "demoParams": ["url", "languages", "sites"],
+        "doctor": null
+    },
+    "settings": [],
+    "permissions": [],
+    "capabilities": ["frontend-surface", "frontend-assets"],
+    "security": {
+        "riskTier": "low",
+        "publicSurface": {
+            "routeNames": [],
+            "auth": "none",
+            "csrfExemptRoutes": [],
+            "signedRoutes": [],
+            "tokenizedRoutes": [],
+            "webhookRoutes": [],
+            "throttledRoutes": []
+        },
+        "sensitiveData": {
+            "encryptedFields": [],
+            "hashedTokenFields": [],
+            "redactedOutputClasses": [],
+            "plaintextJustifications": []
+        },
+        "publicOutput": {
+            "forbidAuthoringSurface": true,
+            "forbidSecrets": true,
+            "forbidPublicBladeQueries": true,
+            "cacheSafe": true
+        },
+        "externalHttpClients": {
+            "requiresTimeouts": false,
+            "requiresSecretRedaction": false,
+            "clients": []
+        },
+        "adminSurface": {
+            "authorization": "none",
+            "permissions": []
+        }
+    },
+    "performance": {
+        "criticalCss": {
+            "required": true,
+            "parityViewports": ["mobile", "tablet", "desktop"]
+        },
+        "frontendRenderBudgetMs": 20,
+        "adminQueryBudget": 0,
+        "cacheTags": ["theme-knowledge"],
+        "cacheSafety": {
+            "cacheable": false,
+            "variesBy": ["site", "locale"],
+            "sensitiveOutput": false,
+            "invalidationSources": [
+                {
+                    "model": "Capell\\Core\\Models\\Layout",
+                    "events": ["saved", "deleted"]
+                },
+                {
+                    "model": "Capell\\LayoutBuilder\\Models\\Widget",
+                    "events": ["saved", "deleted"]
+                }
+            ],
+            "queueInvalidation": false
+        }
+    },
+    "healthChecks": [
+        {
+            "key": "theme-knowledge.package-health",
+            "label": "Knowledge package surfaces, providers, and install health are discoverable by Diagnostics.",
+            "class": "Capell\\ThemeKnowledge\\Health\\ThemeKnowledgeHealthCheck",
+            "severity": "critical",
+            "surface": "frontend"
+        }
+    ],
+    "commercial": {
+        "proposedLicense": "paid",
+        "requestedCertification": "first-party",
+        "supportPolicy": "priority",
+        "privateDocsRequested": true
+    },
+    "marketplace": {
+        "summary": "Light and dark looks for guides, API references and changelogs, with a folding page tree and a contents list in each article.",
+        "description": "A reading theme for product documentation. Guides get a folding page tree, an On this page list in each article and a home page of popular pages, with a search box when Search is on. More sections cover a changelog marked Breaking, Minor or Patch, an API parameter table with a Copy button, callout boxes and Yes and No buttons at the foot of a page when the Knowledge Base package is installed and the section is given a collection and an article. It comes in a light look and a dark one called Late Edition. This theme does not create articles.",
+        "problem": "I publish docs for a product and want readers to find a guide, check a parameter and see what changed without hunting.",
+        "outcome": "Readers browse a folding page tree, jump around an article by its contents list and see exactly which release changed what.",
+        "faq": [
+            {
+                "question": "Does Knowledge create the articles or run a help centre?",
+                "answer": "No. Articles and the help centre come from the separate Knowledge Base package. The theme sets how guides look, and you type the page tree, the contents list and each block yourself."
+            },
+            {
+                "question": "Is there always a search box on the home page?",
+                "answer": "No. It appears above the popular pages only when the Search package is installed and public search is on. Without them the page says search is currently unavailable and offers the popular pages."
+            },
+            {
+                "question": "What does the feedback section do without Knowledge Base?",
+                "answer": "It says feedback is not available on the site. With Knowledge Base installed and a collection and an article chosen, it shows Yes and No buttons."
+            },
+            {
+                "question": "Is there a dark look?",
+                "answer": "Yes. Late Edition is the dark look, with a near-black page, cream text and bright green. Knowledge is the light look, with a near-white page and deep green accents."
+            }
+        ],
+        "screenshots": [
+            {
+                "path": "docs/screenshots/knowledge-homepage.webp",
+                "alt": "A documentation home page with a page tree on the left, popular page links, tip and note boxes and recent releases",
+                "caption": "The home page leads to popular guides and shows the latest changelog entries."
+            },
+            {
+                "path": "docs/screenshots/knowledge-directory.webp",
+                "alt": "A guides page with an expanded page tree, a grid of popular pages, three article cards and page numbers",
+                "caption": "A tree on the left and a list of articles give readers two ways to find a guide."
+            },
+            {
+                "path": "docs/screenshots/knowledge-detail.webp",
+                "alt": "A guide page with an On this page list, warning, danger and tip boxes, a parameter table and a copyable code sample",
+                "caption": "Callout boxes, tables and code samples sit inside the article."
+            },
+            {
+                "path": "docs/screenshots/knowledge-cta.webp",
+                "alt": "A release page with an upgrade banner, a changelog with Breaking, Minor and Patch labels and a danger callout",
+                "caption": "Each changelog entry is labelled so readers can spot a breaking change."
+            }
+        ],
+        "categories": ["frontend", "themes"]
+    },
+    "extends": "default",
+    "themeKey": "knowledge",
+    "contributionTraceability": {
+        "contributions": [
+            {
+                "type": "content-widget",
+                "key": "renderable:layout-widget:capell.widget.docs.api-reference-parameter-table",
+                "providerBucket": "runtime"
+            },
+            {
+                "type": "content-widget",
+                "key": "renderable:layout-widget:capell.widget.docs.callout-admonition-system",
+                "providerBucket": "runtime"
+            },
+            {
+                "type": "content-widget",
+                "key": "renderable:layout-widget:capell.widget.docs.doc-tree-sidebar",
+                "providerBucket": "runtime"
+            },
+            {
+                "type": "content-widget",
+                "key": "renderable:layout-widget:capell.widget.docs.feedback-footer",
+                "providerBucket": "runtime"
+            },
+            {
+                "type": "content-widget",
+                "key": "renderable:layout-widget:capell.widget.docs.in-article-toc-scroll-spy",
+                "providerBucket": "runtime"
+            },
+            {
+                "type": "content-widget",
+                "key": "renderable:layout-widget:capell.widget.docs.search-spotlight-hero",
+                "providerBucket": "runtime"
+            },
+            {
+                "type": "content-widget",
+                "key": "renderable:layout-widget:capell.widget.docs.version-changelog-surfaces",
+                "providerBucket": "runtime"
+            },
+            {
+                "type": "model",
+                "key": "model-interceptor:Capell\\Core\\Models\\Theme:Capell\\ThemeKnowledge\\Support\\Interceptors\\Themes\\KnowledgeThemeInterceptor:knowledge",
+                "providerBucket": "runtime"
+            }
+        ]
+    }
+}

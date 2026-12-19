@@ -1,0 +1,136 @@
+[
+    {
+        "claim": "A page tree with folders that open and close runs down the left of every guide",
+        "evidence": [
+            "resources/views/widget/doc-tree-sidebar.blade.php",
+            "resources/views/partials/doc-tree.blade.php",
+            "resources/css/theme-knowledge.css"
+        ]
+    },
+    {
+        "claim": "Inside each article an On this page list marks where the reader has got to",
+        "evidence": [
+            "resources/views/widget/in-article-toc-scroll-spy.blade.php",
+            "resources/lang/en/sections.php"
+        ]
+    },
+    {
+        "claim": "The home page opens on your popular pages",
+        "evidence": [
+            "resources/views/widget/search-spotlight-hero.blade.php",
+            "resources/lang/en/sections.php"
+        ]
+    },
+    {
+        "claim": "A search box appears above the popular pages when Search is installed and public search is on",
+        "evidence": [
+            "src/Actions/ResolveKnowledgeBaseIntegrationAction.php",
+            "resources/views/widget/search-spotlight-hero.blade.php",
+            "resources/lang/en/sections.php"
+        ]
+    },
+    {
+        "claim": "A software team can publish its guides, API reference and release notes here",
+        "evidence": [
+            "src/KnowledgeThemeServiceProvider.php",
+            "resources/views/widget/api-reference-parameter-table.blade.php",
+            "resources/views/widget/version-changelog-surfaces.blade.php"
+        ]
+    },
+    {
+        "claim": "Knowledge is the light look and Late Edition the dark one",
+        "evidence": [
+            "src/KnowledgeThemeServiceProvider.php",
+            "resources/css/theme-knowledge.css"
+        ]
+    },
+    {
+        "claim": "Knowledge has a near-white page, near-black text and deep green accents",
+        "evidence": [
+            "src/KnowledgeThemeServiceProvider.php",
+            "resources/css/theme-knowledge.css"
+        ]
+    },
+    {
+        "claim": "Knowledge uses Source Serif 4 headings above Inter text",
+        "evidence": [
+            "src/KnowledgeThemeServiceProvider.php",
+            "resources/css/theme-knowledge.css"
+        ]
+    },
+    {
+        "claim": "The dark look has a near-black page, cream text and bright green",
+        "evidence": [
+            "src/KnowledgeThemeServiceProvider.php",
+            "resources/css/theme-knowledge.css"
+        ]
+    },
+    {
+        "claim": "Late Edition uses Newsreader headings above Source Sans 3 text",
+        "evidence": [
+            "src/KnowledgeThemeServiceProvider.php",
+            "resources/css/theme-knowledge.css"
+        ]
+    },
+    {
+        "claim": "Callout boxes such as Note and Warning sit inside articles",
+        "evidence": [
+            "resources/views/widget/callout-admonition-system.blade.php",
+            "resources/lang/en/sections.php"
+        ]
+    },
+    {
+        "claim": "This theme doesn't create articles; the separate Knowledge Base package holds them",
+        "evidence": [
+            "capell.json",
+            "src/Actions/ResolveKnowledgeBaseIntegrationAction.php",
+            "src/Support/Demo/KnowledgeDemoContent.php"
+        ]
+    },
+    {
+        "claim": "You type the tree, the contents list and every block yourself",
+        "evidence": [
+            "resources/views/widget/doc-tree-sidebar.blade.php",
+            "resources/views/widget/in-article-toc-scroll-spy.blade.php",
+            "resources/views/widget/version-changelog-surfaces.blade.php"
+        ]
+    },
+    {
+        "claim": "The feedback section shows Yes and No buttons when the Knowledge Base package is installed and you give the section a collection and an article",
+        "evidence": [
+            "src/Actions/ResolveKnowledgeBaseIntegrationAction.php",
+            "src/KnowledgeThemeServiceProvider.php",
+            "resources/views/widget/feedback-footer.blade.php"
+        ]
+    },
+    {
+        "claim": "Without those, the feedback section says feedback is not available",
+        "evidence": [
+            "resources/views/widget/feedback-footer.blade.php",
+            "resources/lang/en/sections.php",
+            "src/Actions/ResolveKnowledgeBaseIntegrationAction.php"
+        ]
+    },
+    {
+        "claim": "Each changelog entry is flagged Breaking, Minor or Patch",
+        "evidence": [
+            "resources/views/widget/version-changelog-surfaces.blade.php",
+            "resources/lang/en/sections.php"
+        ]
+    },
+    {
+        "claim": "The API table has a Copy button",
+        "evidence": [
+            "resources/views/widget/api-reference-parameter-table.blade.php",
+            "resources/lang/en/sections.php"
+        ]
+    },
+    {
+        "claim": "In the tree, the page you name as the current one is highlighted for readers",
+        "evidence": [
+            "resources/views/partials/doc-tree.blade.php",
+            "resources/views/widget/doc-tree-sidebar.blade.php",
+            "resources/css/theme-knowledge.css"
+        ]
+    }
+]

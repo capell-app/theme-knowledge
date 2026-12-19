@@ -1,0 +1,20 @@
+{
+    "assets": [
+        {
+            "id": "first-screen/knowledge",
+            "file": "publishes/demo-media/first-screen.webp",
+            "role": "first-screen",
+            "width": 1600,
+            "height": 900,
+            "sha256": "c5c23b68e99627b33a8b311ed957c49a413e3374d6e9bdb922795205d99923d1",
+            "licence": "Capell-owned original artwork",
+            "rights": "Generated for Capell demo content. Capell holds all rights; no third-party licence applies.",
+            "provenance": {
+                "provider": "codex",
+                "model": "codex image_generation",
+                "prompt": "a quiet modern library with long reading tables; wide hero image. Original editorial photograph-style image. Natural light, considered composition, a quiet area for overlaid copy. No text, lettering, logos, watermarks, signage, readable screens, brand marks or recognisable real people.",
+                "generatedAt": "2026-11-15"
+            }
+        }
+    ]
+}

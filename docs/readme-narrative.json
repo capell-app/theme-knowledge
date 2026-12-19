@@ -1,0 +1,12 @@
+{
+    "whyItMatters": {
+        "developers": {
+            "text": "The provider registers layout areas and documentation widget keys through the shared rendering pipeline, with a typed boundary for optional knowledge-base integration.",
+            "evidence": [
+                "src/KnowledgeThemeServiceProvider.php",
+                "src/Actions/ResolveKnowledgeBaseIntegrationAction.php",
+                "src/Data/KnowledgeBaseIntegrationData.php"
+            ]
+        }
+    }
+}

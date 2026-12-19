@@ -1,0 +1,732 @@
+{
+    "version": 4,
+    "package": "theme-knowledge",
+    "scenarios": {
+        "default": {
+            "source": {
+                "ref": "5e96d97fd7",
+                "commit": "5e96d97fd71723c621cc0fd4bd07217b2d799087",
+                "providers": {
+                    "KnowledgeThemeServiceProvider.php": "fe2aded23cf3c26a3fbf2364f57245a1771482d63bd3af1a6b8e2fbe5c9afdc9",
+                    "Providers/ConsoleServiceProvider.php": "b0690c07f8e02b167abc125ec624a0bdd4fcb39a9d77fceed2f4e87f644f6192"
+                },
+                "configure": null
+            },
+            "disabledContributions": [],
+            "surfaces": {
+                "commands": {
+                    "capell:theme-knowledge-demo": "Capell\\ThemeKnowledge\\Console\\Commands\\KnowledgeDemoCommand"
+                },
+                "config-values": {
+                    "app.providers": [
+                        "Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider"
+                    ]
+                },
+                "listeners": {
+                    "composing: capell-theme-knowledge::.widget.feedback-footer": [
+                        [
+                            "<package>/src/KnowledgeThemeServiceProvider.php",
+                            "Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider(Illuminate\\Contracts\\View\\View $view):void bound=Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider source=29b25467f37bc3b3658e6551fb58bf9f",
+                            []
+                        ]
+                    ],
+                    "composing: capell-theme-knowledge::.widget.search-spotlight-hero": [
+                        [
+                            "<package>/src/KnowledgeThemeServiceProvider.php",
+                            "Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider(Illuminate\\Contracts\\View\\View $view):void bound=Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider source=29b25467f37bc3b3658e6551fb58bf9f",
+                            []
+                        ]
+                    ],
+                    "composing: capell-theme-knowledge::widget.feedback-footer": [
+                        [
+                            "<package>/src/KnowledgeThemeServiceProvider.php",
+                            "Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider(Illuminate\\Contracts\\View\\View $view):void bound=Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider source=29b25467f37bc3b3658e6551fb58bf9f",
+                            []
+                        ]
+                    ],
+                    "composing: capell-theme-knowledge::widget.search-spotlight-hero": [
+                        [
+                            "<package>/src/KnowledgeThemeServiceProvider.php",
+                            "Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider(Illuminate\\Contracts\\View\\View $view):void bound=Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider source=29b25467f37bc3b3658e6551fb58bf9f",
+                            []
+                        ]
+                    ]
+                },
+                "manifest-health": [
+                    [
+                        "theme-knowledge.package-health",
+                        "Capell\\ThemeKnowledge\\Health\\ThemeKnowledgeHealthCheck"
+                    ]
+                ],
+                "receipt-emissions": [
+                    [
+                        "content-widget",
+                        "renderable:layout-widget:capell.widget.docs.doc-tree-sidebar",
+                        "Capell\\Core\\Data\\RenderableDefinitionData",
+                        "Capell\\Core\\Support\\Renderables\\RenderableRegistry",
+                        "runtime",
+                        "context"
+                    ],
+                    [
+                        "content-widget",
+                        "renderable:layout-widget:capell.widget.docs.in-article-toc-scroll-spy",
+                        "Capell\\Core\\Data\\RenderableDefinitionData",
+                        "Capell\\Core\\Support\\Renderables\\RenderableRegistry",
+                        "runtime",
+                        "context"
+                    ],
+                    [
+                        "content-widget",
+                        "renderable:layout-widget:capell.widget.docs.search-spotlight-hero",
+                        "Capell\\Core\\Data\\RenderableDefinitionData",
+                        "Capell\\Core\\Support\\Renderables\\RenderableRegistry",
+                        "runtime",
+                        "context"
+                    ],
+                    [
+                        "content-widget",
+                        "renderable:layout-widget:capell.widget.docs.version-changelog-surfaces",
+                        "Capell\\Core\\Data\\RenderableDefinitionData",
+                        "Capell\\Core\\Support\\Renderables\\RenderableRegistry",
+                        "runtime",
+                        "context"
+                    ],
+                    [
+                        "content-widget",
+                        "renderable:layout-widget:capell.widget.docs.api-reference-parameter-table",
+                        "Capell\\Core\\Data\\RenderableDefinitionData",
+                        "Capell\\Core\\Support\\Renderables\\RenderableRegistry",
+                        "runtime",
+                        "context"
+                    ],
+                    [
+                        "content-widget",
+                        "renderable:layout-widget:capell.widget.docs.callout-admonition-system",
+                        "Capell\\Core\\Data\\RenderableDefinitionData",
+                        "Capell\\Core\\Support\\Renderables\\RenderableRegistry",
+                        "runtime",
+                        "context"
+                    ],
+                    [
+                        "content-widget",
+                        "renderable:layout-widget:capell.widget.docs.feedback-footer",
+                        "Capell\\Core\\Data\\RenderableDefinitionData",
+                        "Capell\\Core\\Support\\Renderables\\RenderableRegistry",
+                        "runtime",
+                        "context"
+                    ],
+                    [
+                        "model",
+                        "model-interceptor:Capell\\Core\\Models\\Theme:Capell\\ThemeKnowledge\\Support\\Interceptors\\Themes\\KnowledgeThemeInterceptor:knowledge",
+                        "Capell\\ThemeKnowledge\\Support\\Interceptors\\Themes\\KnowledgeThemeInterceptor",
+                        "Capell\\Core\\Support\\CapellCoreManager",
+                        "runtime",
+                        "context"
+                    ]
+                ],
+                "receipts": {
+                    "content-widget": [
+                        [
+                            "content-widget",
+                            "renderable:layout-widget:capell.widget.docs.doc-tree-sidebar",
+                            "Capell\\Core\\Data\\RenderableDefinitionData"
+                        ],
+                        [
+                            "content-widget",
+                            "renderable:layout-widget:capell.widget.docs.in-article-toc-scroll-spy",
+                            "Capell\\Core\\Data\\RenderableDefinitionData"
+                        ],
+                        [
+                            "content-widget",
+                            "renderable:layout-widget:capell.widget.docs.search-spotlight-hero",
+                            "Capell\\Core\\Data\\RenderableDefinitionData"
+                        ],
+                        [
+                            "content-widget",
+                            "renderable:layout-widget:capell.widget.docs.version-changelog-surfaces",
+                            "Capell\\Core\\Data\\RenderableDefinitionData"
+                        ],
+                        [
+                            "content-widget",
+                            "renderable:layout-widget:capell.widget.docs.api-reference-parameter-table",
+                            "Capell\\Core\\Data\\RenderableDefinitionData"
+                        ],
+                        [
+                            "content-widget",
+                            "renderable:layout-widget:capell.widget.docs.callout-admonition-system",
+                            "Capell\\Core\\Data\\RenderableDefinitionData"
+                        ],
+                        [
+                            "content-widget",
+                            "renderable:layout-widget:capell.widget.docs.feedback-footer",
+                            "Capell\\Core\\Data\\RenderableDefinitionData"
+                        ]
+                    ],
+                    "model": [
+                        [
+                            "model",
+                            "model-interceptor:Capell\\Core\\Models\\Theme:Capell\\ThemeKnowledge\\Support\\Interceptors\\Themes\\KnowledgeThemeInterceptor:knowledge",
+                            "Capell\\ThemeKnowledge\\Support\\Interceptors\\Themes\\KnowledgeThemeInterceptor"
+                        ]
+                    ]
+                },
+                "registries": {
+                    "Capell\\Core\\Support\\CapellCoreManager": {
+                        "vendorAssets": {
+                            "tailwind_import": [
+                                [
+                                    "Capell\\Core\\Data\\VendorAssetData",
+                                    {
+                                        "condition": "theme-css:knowledge",
+                                        "packageName": "capell-app/theme-knowledge",
+                                        "secondaryValue": null,
+                                        "type": "tailwind_import",
+                                        "value": "resources/css/theme-knowledge.css"
+                                    }
+                                ]
+                            ],
+                            "tailwind_source": [
+                                [
+                                    "Capell\\Core\\Data\\VendorAssetData",
+                                    {
+                                        "condition": null,
+                                        "packageName": "capell-app/theme-knowledge",
+                                        "secondaryValue": null,
+                                        "type": "tailwind_source",
+                                        "value": "resources/views/**/*.blade.php"
+                                    }
+                                ]
+                            ]
+                        }
+                    },
+                    "Capell\\Core\\Support\\Models\\ModelInterceptorRegistry": {
+                        "modelInterceptors": {
+                            "Capell\\Core\\Models\\Theme": [
+                                {
+                                    "class": "Capell\\ThemeKnowledge\\Support\\Interceptors\\Themes\\KnowledgeThemeInterceptor",
+                                    "conditions": {
+                                        "key": "knowledge"
+                                    },
+                                    "priority": 0
+                                }
+                            ]
+                        }
+                    },
+                    "Capell\\Core\\Support\\Renderables\\RenderableRegistry": {
+                        "definitions": {
+                            "layout-widget": {
+                                "capell.widget.docs.api-reference-parameter-table": [
+                                    "Capell\\Core\\Data\\RenderableDefinitionData",
+                                    {
+                                        "adminPreview": null,
+                                        "assetComponent": null,
+                                        "blade": "capell-theme-knowledge::widget.api-reference-parameter-table",
+                                        "contribution": null,
+                                        "key": "capell.widget.docs.api-reference-parameter-table",
+                                        "livewire": null,
+                                        "type": "layout-widget",
+                                        "viewDataResolver": null
+                                    }
+                                ],
+                                "capell.widget.docs.callout-admonition-system": [
+                                    "Capell\\Core\\Data\\RenderableDefinitionData",
+                                    {
+                                        "adminPreview": null,
+                                        "assetComponent": null,
+                                        "blade": "capell-theme-knowledge::widget.callout-admonition-system",
+                                        "contribution": null,
+                                        "key": "capell.widget.docs.callout-admonition-system",
+                                        "livewire": null,
+                                        "type": "layout-widget",
+                                        "viewDataResolver": null
+                                    }
+                                ],
+                                "capell.widget.docs.doc-tree-sidebar": [
+                                    "Capell\\Core\\Data\\RenderableDefinitionData",
+                                    {
+                                        "adminPreview": null,
+                                        "assetComponent": null,
+                                        "blade": "capell-theme-knowledge::widget.doc-tree-sidebar",
+                                        "contribution": null,
+                                        "key": "capell.widget.docs.doc-tree-sidebar",
+                                        "livewire": null,
+                                        "type": "layout-widget",
+                                        "viewDataResolver": null
+                                    }
+                                ],
+                                "capell.widget.docs.feedback-footer": [
+                                    "Capell\\Core\\Data\\RenderableDefinitionData",
+                                    {
+                                        "adminPreview": null,
+                                        "assetComponent": null,
+                                        "blade": "capell-theme-knowledge::widget.feedback-footer",
+                                        "contribution": null,
+                                        "key": "capell.widget.docs.feedback-footer",
+                                        "livewire": null,
+                                        "type": "layout-widget",
+                                        "viewDataResolver": null
+                                    }
+                                ],
+                                "capell.widget.docs.in-article-toc-scroll-spy": [
+                                    "Capell\\Core\\Data\\RenderableDefinitionData",
+                                    {
+                                        "adminPreview": null,
+                                        "assetComponent": null,
+                                        "blade": "capell-theme-knowledge::widget.in-article-toc-scroll-spy",
+                                        "contribution": null,
+                                        "key": "capell.widget.docs.in-article-toc-scroll-spy",
+                                        "livewire": null,
+                                        "type": "layout-widget",
+                                        "viewDataResolver": null
+                                    }
+                                ],
+                                "capell.widget.docs.search-spotlight-hero": [
+                                    "Capell\\Core\\Data\\RenderableDefinitionData",
+                                    {
+                                        "adminPreview": null,
+                                        "assetComponent": null,
+                                        "blade": "capell-theme-knowledge::widget.search-spotlight-hero",
+                                        "contribution": null,
+                                        "key": "capell.widget.docs.search-spotlight-hero",
+                                        "livewire": null,
+                                        "type": "layout-widget",
+                                        "viewDataResolver": null
+                                    }
+                                ],
+                                "capell.widget.docs.version-changelog-surfaces": [
+                                    "Capell\\Core\\Data\\RenderableDefinitionData",
+                                    {
+                                        "adminPreview": null,
+                                        "assetComponent": null,
+                                        "blade": "capell-theme-knowledge::widget.version-changelog-surfaces",
+                                        "contribution": null,
+                                        "key": "capell.widget.docs.version-changelog-surfaces",
+                                        "livewire": null,
+                                        "type": "layout-widget",
+                                        "viewDataResolver": null
+                                    }
+                                ]
+                            }
+                        }
+                    },
+                    "Capell\\Core\\Support\\Themes\\ThemeChromeRegistry": {
+                        "footers": {
+                            "capell-theme-knowledge::footer": "Knowledge"
+                        },
+                        "headers": {
+                            "capell-theme-knowledge::header.index": "Knowledge"
+                        }
+                    },
+                    "Capell\\Core\\ThemeStudio\\Theme\\ThemeRegistry": {
+                        "items": {
+                            "knowledge": [
+                                "Capell\\Core\\ThemeStudio\\Data\\ThemeDefinitionData",
+                                {
+                                    "assets": {
+                                        "css": "vendor/capell/themes/knowledge.css"
+                                    },
+                                    "bestFit": [
+                                        "Product documentation",
+                                        "Developer/API references",
+                                        "Internal knowledge bases",
+                                        "Help centers",
+                                        "Technical handbooks"
+                                    ],
+                                    "description": "A quiet, scannable reading surface for documentation and knowledge-base sites: a collapsible doc-tree sidebar, search-first landing, and serif-option long-form typography built for minimized CTAs.",
+                                    "extends": "default",
+                                    "frontend": {
+                                        "editor": {
+                                            "groups": {
+                                                "identity": ["docsNavigation"],
+                                                "layout": [
+                                                    "spacing",
+                                                    "layoutPresentation",
+                                                    "cardStyle",
+                                                    "cardDensity"
+                                                ],
+                                                "media": ["overlayTreatment"],
+                                                "typography": ["headingScale"]
+                                            },
+                                            "tokens": {
+                                                "cardDensity": {
+                                                    "options": [
+                                                        "compact",
+                                                        "comfortable",
+                                                        "spacious"
+                                                    ]
+                                                },
+                                                "cardStyle": {
+                                                    "options": [
+                                                        "flat",
+                                                        "outlined",
+                                                        "raised",
+                                                        "bordered",
+                                                        "elevated",
+                                                        "hairline",
+                                                        "raw",
+                                                        "scoreboard",
+                                                        "sharp",
+                                                        "understated"
+                                                    ]
+                                                },
+                                                "docsNavigation": {
+                                                    "options": [
+                                                        "plain",
+                                                        "guided",
+                                                        "condensed"
+                                                    ]
+                                                },
+                                                "headingScale": {
+                                                    "options": [
+                                                        "compact",
+                                                        "balanced",
+                                                        "expressive"
+                                                    ]
+                                                },
+                                                "layoutPresentation": {
+                                                    "options": [
+                                                        "structured",
+                                                        "editorial",
+                                                        "grid",
+                                                        "full-bleed"
+                                                    ]
+                                                },
+                                                "overlayTreatment": {
+                                                    "options": [
+                                                        "none",
+                                                        "subtle",
+                                                        "strong",
+                                                        "scrim",
+                                                        "gradient"
+                                                    ]
+                                                },
+                                                "spacing": {
+                                                    "options": [
+                                                        "compact",
+                                                        "snug",
+                                                        "tight",
+                                                        "balanced",
+                                                        "relaxed",
+                                                        "generous",
+                                                        "airy",
+                                                        "spacious"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "includedSections": [
+                                        "doc-tree-sidebar",
+                                        "in-article-toc-scroll-spy",
+                                        "search-spotlight-hero",
+                                        "version-changelog-surfaces",
+                                        "api-reference-parameter-table",
+                                        "callout-admonition-system",
+                                        "feedback-footer",
+                                        "contact-split"
+                                    ],
+                                    "key": "knowledge",
+                                    "name": "Knowledge",
+                                    "package": "capell-app/theme-knowledge",
+                                    "presets": [
+                                        [
+                                            "Capell\\Core\\ThemeStudio\\Data\\ThemePresetData",
+                                            {
+                                                "description": "Knowledge visual preset for paper-light surfaces, ink-toned headings, quiet borders, an optional serif reading face, and minimized-CTA doc-tree/search/admonition vocabulary.",
+                                                "key": "knowledge",
+                                                "layout": null,
+                                                "name": "Knowledge",
+                                                "previewImage": "/vendor/capell/themes/knowledge.webp",
+                                                "sectionVariants": [],
+                                                "typePairing": null,
+                                                "values": {
+                                                    "accentColor": "#0f6e5e",
+                                                    "alignment": "left",
+                                                    "bodyFont": "inter",
+                                                    "cardDensity": "comfortable",
+                                                    "cardStyle": "flat",
+                                                    "docsNavigation": "plain",
+                                                    "foregroundColor": "#1c1917",
+                                                    "headingFont": "source-serif",
+                                                    "headingScale": "balanced",
+                                                    "layoutPresentation": "structured",
+                                                    "mediaTreatment": "natural",
+                                                    "motionIntensity": "minimal",
+                                                    "navigationStyle": "quiet",
+                                                    "neutralColor": "#f5f3ef",
+                                                    "primaryColor": "#1c1917",
+                                                    "radius": "sm",
+                                                    "spacing": "balanced",
+                                                    "surfaceColor": "#fbfaf7"
+                                                },
+                                                "version": 1
+                                            }
+                                        ],
+                                        [
+                                            "Capell\\Core\\ThemeStudio\\Data\\ThemePresetData",
+                                            {
+                                                "description": "Late Edition visual preset for Knowledge: a dark, ink-and-paper-at-night reading register with the same serif-option heading face and scanable doc-tree/search/admonition vocabulary.",
+                                                "key": "late-edition",
+                                                "layout": null,
+                                                "name": "Late Edition",
+                                                "previewImage": "/vendor/capell/themes/knowledge.webp",
+                                                "sectionVariants": [],
+                                                "typePairing": "newsreader+source-sans",
+                                                "values": {
+                                                    "accentColor": "#3ddc97",
+                                                    "alignment": "left",
+                                                    "cardDensity": "comfortable",
+                                                    "cardStyle": "bordered",
+                                                    "docsNavigation": "plain",
+                                                    "foregroundColor": "#e7e3da",
+                                                    "headingScale": "balanced",
+                                                    "layoutPresentation": "structured",
+                                                    "mediaTreatment": "natural",
+                                                    "motionIntensity": "minimal",
+                                                    "navigationStyle": "quiet",
+                                                    "neutralColor": "#b7ab9a",
+                                                    "primaryColor": "#e7e3da",
+                                                    "radius": "sm",
+                                                    "spacing": "balanced",
+                                                    "surfaceColor": "#100e0a"
+                                                },
+                                                "version": 1
+                                            }
+                                        ]
+                                    ],
+                                    "previewImage": "/vendor/capell/themes/knowledge.webp",
+                                    "runtime": "blade",
+                                    "tags": [
+                                        "Knowledge",
+                                        "Knowledge Base",
+                                        "Developer Knowledge",
+                                        "Scanability",
+                                        "Search-first"
+                                    ]
+                                }
+                            ]
+                        }
+                    },
+                    "Capell\\LayoutBuilder\\Support\\LayoutAreas\\LayoutAreaRegistry": {
+                        "areas": {
+                            "knowledge": {
+                                "docs-sidebar": "Knowledge sidebar"
+                            }
+                        }
+                    }
+                },
+                "renderables": [
+                    [
+                        "Capell\\Core\\Data\\RenderableDefinitionData",
+                        {
+                            "adminPreview": null,
+                            "assetComponent": null,
+                            "blade": "capell-theme-knowledge::widget.doc-tree-sidebar",
+                            "contribution": null,
+                            "key": "capell.widget.docs.doc-tree-sidebar",
+                            "livewire": null,
+                            "type": "layout-widget",
+                            "viewDataResolver": null
+                        }
+                    ],
+                    [
+                        "Capell\\Core\\Data\\RenderableDefinitionData",
+                        {
+                            "adminPreview": null,
+                            "assetComponent": null,
+                            "blade": "capell-theme-knowledge::widget.in-article-toc-scroll-spy",
+                            "contribution": null,
+                            "key": "capell.widget.docs.in-article-toc-scroll-spy",
+                            "livewire": null,
+                            "type": "layout-widget",
+                            "viewDataResolver": null
+                        }
+                    ],
+                    [
+                        "Capell\\Core\\Data\\RenderableDefinitionData",
+                        {
+                            "adminPreview": null,
+                            "assetComponent": null,
+                            "blade": "capell-theme-knowledge::widget.search-spotlight-hero",
+                            "contribution": null,
+                            "key": "capell.widget.docs.search-spotlight-hero",
+                            "livewire": null,
+                            "type": "layout-widget",
+                            "viewDataResolver": null
+                        }
+                    ],
+                    [
+                        "Capell\\Core\\Data\\RenderableDefinitionData",
+                        {
+                            "adminPreview": null,
+                            "assetComponent": null,
+                            "blade": "capell-theme-knowledge::widget.version-changelog-surfaces",
+                            "contribution": null,
+                            "key": "capell.widget.docs.version-changelog-surfaces",
+                            "livewire": null,
+                            "type": "layout-widget",
+                            "viewDataResolver": null
+                        }
+                    ],
+                    [
+                        "Capell\\Core\\Data\\RenderableDefinitionData",
+                        {
+                            "adminPreview": null,
+                            "assetComponent": null,
+                            "blade": "capell-theme-knowledge::widget.api-reference-parameter-table",
+                            "contribution": null,
+                            "key": "capell.widget.docs.api-reference-parameter-table",
+                            "livewire": null,
+                            "type": "layout-widget",
+                            "viewDataResolver": null
+                        }
+                    ],
+                    [
+                        "Capell\\Core\\Data\\RenderableDefinitionData",
+                        {
+                            "adminPreview": null,
+                            "assetComponent": null,
+                            "blade": "capell-theme-knowledge::widget.callout-admonition-system",
+                            "contribution": null,
+                            "key": "capell.widget.docs.callout-admonition-system",
+                            "livewire": null,
+                            "type": "layout-widget",
+                            "viewDataResolver": null
+                        }
+                    ],
+                    [
+                        "Capell\\Core\\Data\\RenderableDefinitionData",
+                        {
+                            "adminPreview": null,
+                            "assetComponent": null,
+                            "blade": "capell-theme-knowledge::widget.feedback-footer",
+                            "contribution": null,
+                            "key": "capell.widget.docs.feedback-footer",
+                            "livewire": null,
+                            "type": "layout-widget",
+                            "viewDataResolver": null
+                        }
+                    ]
+                ],
+                "vendor-assets": [
+                    [
+                        "Capell\\Core\\Data\\VendorAssetData",
+                        {
+                            "condition": null,
+                            "packageName": "capell-app/theme-knowledge",
+                            "secondaryValue": null,
+                            "type": "tailwind_source",
+                            "value": "resources/views/**/*.blade.php"
+                        }
+                    ],
+                    [
+                        "Capell\\Core\\Data\\VendorAssetData",
+                        {
+                            "condition": "theme-css:knowledge",
+                            "packageName": "capell-app/theme-knowledge",
+                            "secondaryValue": null,
+                            "type": "tailwind_import",
+                            "value": "resources/css/theme-knowledge.css"
+                        }
+                    ]
+                ],
+                "views": {
+                    "capell-theme-knowledge": ["<package>/resources/views"]
+                }
+            },
+            "uninstalledSurfaces": {
+                "commands": {
+                    "capell:theme-knowledge-demo": "Capell\\ThemeKnowledge\\Console\\Commands\\KnowledgeDemoCommand"
+                },
+                "config-values": {
+                    "app.providers": [
+                        "Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider"
+                    ]
+                }
+            },
+            "removableUninstalledSurfaces": [],
+            "installationReceiptEmissions": [
+                [
+                    "content-widget",
+                    "renderable:layout-widget:capell.widget.docs.doc-tree-sidebar",
+                    "Capell\\Core\\Data\\RenderableDefinitionData",
+                    "Capell\\Core\\Support\\Renderables\\RenderableRegistry",
+                    "runtime",
+                    "context"
+                ],
+                [
+                    "content-widget",
+                    "renderable:layout-widget:capell.widget.docs.in-article-toc-scroll-spy",
+                    "Capell\\Core\\Data\\RenderableDefinitionData",
+                    "Capell\\Core\\Support\\Renderables\\RenderableRegistry",
+                    "runtime",
+                    "context"
+                ],
+                [
+                    "content-widget",
+                    "renderable:layout-widget:capell.widget.docs.search-spotlight-hero",
+                    "Capell\\Core\\Data\\RenderableDefinitionData",
+                    "Capell\\Core\\Support\\Renderables\\RenderableRegistry",
+                    "runtime",
+                    "context"
+                ],
+                [
+                    "content-widget",
+                    "renderable:layout-widget:capell.widget.docs.version-changelog-surfaces",
+                    "Capell\\Core\\Data\\RenderableDefinitionData",
+                    "Capell\\Core\\Support\\Renderables\\RenderableRegistry",
+                    "runtime",
+                    "context"
+                ],
+                [
+                    "content-widget",
+                    "renderable:layout-widget:capell.widget.docs.api-reference-parameter-table",
+                    "Capell\\Core\\Data\\RenderableDefinitionData",
+                    "Capell\\Core\\Support\\Renderables\\RenderableRegistry",
+                    "runtime",
+                    "context"
+                ],
+                [
+                    "content-widget",
+                    "renderable:layout-widget:capell.widget.docs.callout-admonition-system",
+                    "Capell\\Core\\Data\\RenderableDefinitionData",
+                    "Capell\\Core\\Support\\Renderables\\RenderableRegistry",
+                    "runtime",
+                    "context"
+                ],
+                [
+                    "content-widget",
+                    "renderable:layout-widget:capell.widget.docs.feedback-footer",
+                    "Capell\\Core\\Data\\RenderableDefinitionData",
+                    "Capell\\Core\\Support\\Renderables\\RenderableRegistry",
+                    "runtime",
+                    "context"
+                ],
+                [
+                    "model",
+                    "model-interceptor:Capell\\Core\\Models\\Theme:Capell\\ThemeKnowledge\\Support\\Interceptors\\Themes\\KnowledgeThemeInterceptor:knowledge",
+                    "Capell\\ThemeKnowledge\\Support\\Interceptors\\Themes\\KnowledgeThemeInterceptor",
+                    "Capell\\Core\\Support\\CapellCoreManager",
+                    "runtime",
+                    "context"
+                ],
+                [
+                    "asset",
+                    "tailwind:source",
+                    "<package>/resources/views/**/*.blade.php",
+                    "Capell\\Core\\Support\\Tailwind\\TailwindAssetsRegistry",
+                    "frontend",
+                    "context"
+                ],
+                [
+                    "asset",
+                    "tailwind:import",
+                    "<package>/resources/css/theme-knowledge.css",
+                    "Capell\\Core\\Support\\Tailwind\\TailwindAssetsRegistry",
+                    "frontend",
+                    "context"
+                ]
+            ]
+        }
+    }
+}
