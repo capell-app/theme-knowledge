@@ -6,11 +6,11 @@
     "kind": "theme",
     "capellApiVersion": "^1.0",
     "version": "1.0.0",
-    "launchStatus": "hidden",
+    "launchStatus": "preview",
     "description": "A reading theme for docs sites, with a page tree, API tables and release notes in a light and a dark look, and a search box when Search is on.",
     "product": {
         "group": "Capell Themes",
-        "tier": "premium",
+        "tier": "free",
         "bundle": "themes"
     },
     "namespace": "Capell\\ThemeKnowledge",
@@ -132,10 +132,10 @@
         }
     ],
     "commercial": {
-        "proposedLicense": "paid",
+        "proposedLicense": "free",
         "requestedCertification": "first-party",
-        "supportPolicy": "priority",
-        "privateDocsRequested": true
+        "supportPolicy": "capell-first-party",
+        "privateDocsRequested": false
     },
     "marketplace": {
         "summary": "Light and dark looks for guides, API references and changelogs, with a folding page tree and a contents list in each article.",

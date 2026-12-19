@@ -8,9 +8,9 @@ Knowledge is the light look and Late Edition the dark one. Knowledge has a near-
 
 This theme doesn't create articles. The separate Knowledge Base package holds them and runs the help centre. You type the tree, the contents list and every block yourself. The feedback section shows Yes and No buttons when the Knowledge Base package is installed and you give the section a collection and an article. Without those it says feedback is not available. In the tree, the page you name as the current one is highlighted for readers.
 
-- **Price and availability:** Not yet listed on the Capell Marketplace; price and availability are published with the listing.
-- **Licence:** Published with the Marketplace listing.
-- **Requires:** `PHP ^8.4`, `capell-app/core ^1.0.87`, `capell-app/theme-foundation ^1.0`, `capell-app/frontend ^1.0`, `capell-app/layout-builder ^1.0`.
+- **Price and availability:** Check current availability and price on the [Capell Marketplace listing](https://capell.app/marketplace/extensions/theme-knowledge).
+- **Licence:** Published under MIT in `composer.json`.
+- **Requires:** `PHP ^8.4`, `capell-app/core ^1.0.87`, `capell-app/theme-foundation ^1.0`, `capell-app/frontend ^1.0`, `capell-app/layout-builder ^1.0.65`.
 - **Install:** `composer require capell-app/theme-knowledge`.
 
 ## Quick Start
@@ -29,7 +29,7 @@ The provider registers layout areas and documentation widget keys through the sh
 
 ## Limits And Pitfalls
 
-- Install the required Capell packages at the versions in `composer.json`: `capell-app/core ^1.0.87`, `capell-app/theme-foundation ^1.0`, `capell-app/frontend ^1.0`, `capell-app/layout-builder ^1.0`.
+- Install the required Capell packages at the versions in `composer.json`: `capell-app/core ^1.0.87`, `capell-app/theme-foundation ^1.0`, `capell-app/frontend ^1.0`, `capell-app/layout-builder ^1.0.65`.
 - Keep public Blade and cached HTML free of authoring markers, model IDs, permissions, signed editor URLs, and lazy database queries.
 - Custom write integrations must preserve invalidation for `theme-knowledge` cache tags.
 

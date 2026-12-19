@@ -1,14 +1,17 @@
 @php
     use Capell\Core\Support\Security\PublicUrlSanitizer;
     use Capell\Frontend\Facades\Frontend;
+    use Capell\LayoutBuilder\Support\LayoutContainerVisibility;
 
     $site = Frontend::site();
     $layout = Frontend::layout();
+    // A container the editor hid renders nothing, its navigation or footer data included.
+    $containers = LayoutContainerVisibility::visible($layout?->containers);
     $siteTitle = $site?->translation?->title ?? $site?->name;
     $homeUrl = $site?->siteDomain?->url ?? '/';
-    $headerWidgets = data_get($layout?->containers, 'header.widgets', []);
+    $headerWidgets = data_get($containers, 'header.widgets', []);
     $hasHeaderWidgets = is_array($headerWidgets) && $headerWidgets !== [];
-    $navigation = data_get($layout?->containers, 'header.meta.navigation', []);
+    $navigation = data_get($containers, 'header.meta.navigation', []);
     $navigation = is_array($navigation) ? $navigation : [];
     $navigation = array_replace([
         'brand' => $siteTitle,

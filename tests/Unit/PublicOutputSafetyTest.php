@@ -11,5 +11,5 @@ it('keeps public Blade free of authoring or package metadata, and legacy section
 });
 
 it('keeps the @php block count within the frozen baseline and static calls whitelisted', function (): void {
-    $this->assertPhpBlockPolicy(__DIR__ . '/../../resources/views', 14, ['Frontend', 'PublicUrlSanitizer']);
+    $this->assertPhpBlockPolicy(__DIR__ . '/../../resources/views', 14, ['Frontend', 'PublicUrlSanitizer', 'LayoutContainerVisibility']);
 });

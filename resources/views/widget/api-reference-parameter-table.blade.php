@@ -112,9 +112,8 @@
             </div>
 
             {{--
-                Inline Clipboard API hydration (~0.5KB), mirroring
-                `theme-events::widget.countdown-band`'s inline-script
-                pattern for a single small per-widget behaviour that has no
+                Inline Clipboard API hydration (~0.5KB), kept as an inline
+                script for a single small per-widget behaviour that has no
                 shared Foundation module equivalent (§0.4 budget: per-theme
                 custom JS ~0-2KB). Delegated (not per-button) so multiple
                 instances of this widget on one page only need one listener.

@@ -571,6 +571,8 @@
 
 .rr-search-hero {
     display: grid;
+    /* Without this the column grows to the code sample's width and overflows a phone. */
+    grid-template-columns: minmax(0, 1fr);
     gap: clamp(1.5rem, 3vw, 2.25rem);
 }
 
@@ -581,6 +583,7 @@
 
 .rr-search-hero-main {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: clamp(1.5rem, 3vw, 2.25rem);
 }
 
@@ -642,6 +645,7 @@
     border: 1px solid var(--rr-line);
     border-radius: 0.65rem;
     display: flex;
+    flex-wrap: wrap;
     gap: 0.65rem;
     padding: 0.85rem 1.1rem;
 }
@@ -650,8 +654,9 @@
     background: transparent;
     border: none;
     color: var(--rr-ink);
-    flex: 1;
+    flex: 1 1 10rem;
     font-size: 1rem;
+    min-width: 0;
     outline: none;
 }
 

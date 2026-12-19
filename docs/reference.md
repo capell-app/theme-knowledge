@@ -9,7 +9,7 @@ Developer reference for `capell-app/theme-knowledge`. Start with the [README](..
 Theme Knowledge is an **Available** Capell theme in the **Capell Themes** product group. It ships as `capell-app/theme-knowledge` and extends these surfaces: frontend.
 
 - Status: Available
-- Tier: paid
+- Tier: free
 - Bundle: themes
 - Composer package: `capell-app/theme-knowledge`
 - Namespace: `Capell\ThemeKnowledge`

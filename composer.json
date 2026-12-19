@@ -2,13 +2,13 @@
     "name": "capell-app/theme-knowledge",
     "description": "Capell theme for documentation and help sites with a folding page tree, in-article contents list, changelog and API tables in a light and a dark look.",
     "type": "library",
-    "license": "proprietary",
+    "license": "MIT",
     "require": {
         "php": "^8.4",
         "capell-app/core": "^1.0.87",
         "capell-app/theme-foundation": "^1.0",
         "capell-app/frontend": "^1.0",
-        "capell-app/layout-builder": "^1.0"
+        "capell-app/layout-builder": "^1.0.65"
     },
     "suggest": {
         "capell-app/form-builder": "Enables reader feedback and contact forms.",

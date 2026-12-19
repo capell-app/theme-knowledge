@@ -1,13 +1,19 @@
 @php
     use Capell\Core\Support\Security\PublicUrlSanitizer;
     use Capell\Frontend\Facades\Frontend;
+    use Capell\LayoutBuilder\Support\LayoutContainerVisibility;
 
     $site = Frontend::site();
     $layout = Frontend::layout();
+    // A container the editor hid renders nothing, its navigation or footer data included.
+    $containers = LayoutContainerVisibility::visible($layout?->containers);
     $siteTitle = $site?->translation?->title ?? $site?->name;
-    $footerWidgets = data_get($layout?->containers, 'footer.widgets', []);
-    $hasFooterWidgets = is_array($footerWidgets) && $footerWidgets !== [];
-    $footer = data_get($layout?->containers, 'footer.meta.footer', []);
+    // Any visible container placed in the footer area counts, not only the one keyed `footer`.
+    $hasFooterWidgets = collect(is_array($containers) ? $containers : [])
+        ->contains(static fn (mixed $container, int|string $key): bool => is_array($container)
+            && ($key === 'footer' || data_get($container, 'meta.area') === 'footer')
+            && (array_key_exists('widgets', $container) ? filled($container['widgets']) : ($container !== [] && array_is_list($container))));
+    $footer = data_get($containers, 'footer.meta.footer', []);
     $footer = is_array($footer) ? $footer : [];
     $footer = array_replace(['brand' => $siteTitle], $footer);
     $columns = data_get($footer, 'items', data_get($footer, 'columns', []));
