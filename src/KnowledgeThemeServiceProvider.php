@@ -17,6 +17,7 @@ use Capell\Core\ThemeStudio\Theme\ThemeRegistry;
 use Capell\FoundationTheme\Support\Editor\StandardThemeEditorSchema;
 use Capell\FoundationTheme\Support\Providers\AbstractThemeServiceProvider;
 use Capell\FoundationTheme\Support\Providers\RegistersLayoutNativeThemeDefaults;
+use Capell\FoundationTheme\Support\Providers\RegistersWidgetPickerCopy;
 use Capell\LayoutBuilder\Support\LayoutAreas\LayoutAreaRegistry;
 use Capell\ThemeKnowledge\Actions\ResolveKnowledgeBaseIntegrationAction;
 use Capell\ThemeKnowledge\Enums\WidgetComponentEnum;
@@ -41,6 +42,7 @@ use Override;
 final class KnowledgeThemeServiceProvider extends AbstractThemeServiceProvider
 {
     use RegistersLayoutNativeThemeDefaults;
+    use RegistersWidgetPickerCopy;
 
     public const string THEME_KEY = 'knowledge';
 
@@ -96,7 +98,6 @@ final class KnowledgeThemeServiceProvider extends AbstractThemeServiceProvider
                 ),
                 new ThemePresetData(
                     key: 'late-edition',
-                    typePairing: 'newsreader+source-sans',
                     name: 'Late Edition',
                     description: 'Late Edition visual preset for Knowledge: a dark, ink-and-paper-at-night reading register with the same serif-option heading face and scanable doc-tree/search/admonition vocabulary.',
                     previewImage: '/vendor/capell/themes/knowledge.webp',
@@ -118,6 +119,7 @@ final class KnowledgeThemeServiceProvider extends AbstractThemeServiceProvider
                         'cardDensity' => 'comfortable',
                         'docsNavigation' => 'plain',
                     ],
+                    typePairing: 'newsreader+source-sans',
                 ),
             ],
             includedSections: [
@@ -154,6 +156,8 @@ final class KnowledgeThemeServiceProvider extends AbstractThemeServiceProvider
     protected function bootTheme(ThemeRegistry $registry): void
     {
         $this->loadTranslationsFrom(__DIR__ . '/../resources/lang', 'capell-theme-knowledge');
+
+        $this->registerWidgetPickerCopy('capell-theme-knowledge', 'Knowledge', array_column(WidgetComponentEnum::cases(), 'value', 'name'), static fn (string $key, string $field): mixed => trans('capell-theme-knowledge::widget_picker.' . $key . '.' . $field));
 
         $this->registerThemeViewNamespace('capell-theme-knowledge', __DIR__ . '/../resources/views');
 

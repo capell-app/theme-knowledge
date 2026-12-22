@@ -5,9 +5,9 @@
         "default": {
             "source": {
                 "ref": "HEAD",
-                "commit": "f4496ed834caaa730118316f193a9933be650f64",
+                "commit": "d779a5d222fb34cbaed8ccb7133e0c8a9f6e1d5d",
                 "providers": {
-                    "KnowledgeThemeServiceProvider.php": "fe2aded23cf3c26a3fbf2364f57245a1771482d63bd3af1a6b8e2fbe5c9afdc9",
+                    "KnowledgeThemeServiceProvider.php": "1d2c71853dc2b9d80fa219c9b492e48de79bd849bebdc2e84c3f7d98dbe585c8",
                     "Providers/ConsoleServiceProvider.php": "b0690c07f8e02b167abc125ec624a0bdd4fcb39a9d77fceed2f4e87f644f6192"
                 },
                 "configure": null
@@ -496,6 +496,213 @@
                         "areas": {
                             "knowledge": {
                                 "docs-sidebar": "Knowledge sidebar"
+                            }
+                        }
+                    },
+                    "Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry": {
+                        "copy": {
+                            "capell.widget.docs.api-reference-parameter-table": {
+                                "description": [
+                                    "<package:theme-foundation>/src/Support/Providers/RegistersWidgetPickerCopy.php",
+                                    "static Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider():string",
+                                    {
+                                        "key": "ApiReferenceParameterTable",
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ],
+                                "generated": [
+                                    "<package:theme-foundation>/src/Support/Providers/RegistersWidgetPickerCopy.php",
+                                    "static Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider(string $stored):bool",
+                                    {
+                                        "pattern": "/^Knowledge [A-Za-z -]+ \\([^()]+\\)$/"
+                                    }
+                                ],
+                                "name": [
+                                    "<package:theme-foundation>/src/Support/Providers/RegistersWidgetPickerCopy.php",
+                                    "static Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider():string",
+                                    {
+                                        "key": "ApiReferenceParameterTable",
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ]
+                            },
+                            "capell.widget.docs.callout-admonition-system": {
+                                "description": [
+                                    "<package:theme-foundation>/src/Support/Providers/RegistersWidgetPickerCopy.php",
+                                    "static Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider():string",
+                                    {
+                                        "key": "CalloutAdmonitionSystem",
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ],
+                                "generated": [
+                                    "<package:theme-foundation>/src/Support/Providers/RegistersWidgetPickerCopy.php",
+                                    "static Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider(string $stored):bool",
+                                    {
+                                        "pattern": "/^Knowledge [A-Za-z -]+ \\([^()]+\\)$/"
+                                    }
+                                ],
+                                "name": [
+                                    "<package:theme-foundation>/src/Support/Providers/RegistersWidgetPickerCopy.php",
+                                    "static Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider():string",
+                                    {
+                                        "key": "CalloutAdmonitionSystem",
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ]
+                            },
+                            "capell.widget.docs.doc-tree-sidebar": {
+                                "description": [
+                                    "<package:theme-foundation>/src/Support/Providers/RegistersWidgetPickerCopy.php",
+                                    "static Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider():string",
+                                    {
+                                        "key": "DocTreeSidebar",
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ],
+                                "generated": [
+                                    "<package:theme-foundation>/src/Support/Providers/RegistersWidgetPickerCopy.php",
+                                    "static Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider(string $stored):bool",
+                                    {
+                                        "pattern": "/^Knowledge [A-Za-z -]+ \\([^()]+\\)$/"
+                                    }
+                                ],
+                                "name": [
+                                    "<package:theme-foundation>/src/Support/Providers/RegistersWidgetPickerCopy.php",
+                                    "static Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider():string",
+                                    {
+                                        "key": "DocTreeSidebar",
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ]
+                            },
+                            "capell.widget.docs.feedback-footer": {
+                                "description": [
+                                    "<package:theme-foundation>/src/Support/Providers/RegistersWidgetPickerCopy.php",
+                                    "static Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider():string",
+                                    {
+                                        "key": "FeedbackFooter",
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ],
+                                "generated": [
+                                    "<package:theme-foundation>/src/Support/Providers/RegistersWidgetPickerCopy.php",
+                                    "static Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider(string $stored):bool",
+                                    {
+                                        "pattern": "/^Knowledge [A-Za-z -]+ \\([^()]+\\)$/"
+                                    }
+                                ],
+                                "name": [
+                                    "<package:theme-foundation>/src/Support/Providers/RegistersWidgetPickerCopy.php",
+                                    "static Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider():string",
+                                    {
+                                        "key": "FeedbackFooter",
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ]
+                            },
+                            "capell.widget.docs.in-article-toc-scroll-spy": {
+                                "description": [
+                                    "<package:theme-foundation>/src/Support/Providers/RegistersWidgetPickerCopy.php",
+                                    "static Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider():string",
+                                    {
+                                        "key": "InArticleTocScrollSpy",
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ],
+                                "generated": [
+                                    "<package:theme-foundation>/src/Support/Providers/RegistersWidgetPickerCopy.php",
+                                    "static Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider(string $stored):bool",
+                                    {
+                                        "pattern": "/^Knowledge [A-Za-z -]+ \\([^()]+\\)$/"
+                                    }
+                                ],
+                                "name": [
+                                    "<package:theme-foundation>/src/Support/Providers/RegistersWidgetPickerCopy.php",
+                                    "static Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider():string",
+                                    {
+                                        "key": "InArticleTocScrollSpy",
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ]
+                            },
+                            "capell.widget.docs.search-spotlight-hero": {
+                                "description": [
+                                    "<package:theme-foundation>/src/Support/Providers/RegistersWidgetPickerCopy.php",
+                                    "static Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider():string",
+                                    {
+                                        "key": "SearchSpotlightHero",
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ],
+                                "generated": [
+                                    "<package:theme-foundation>/src/Support/Providers/RegistersWidgetPickerCopy.php",
+                                    "static Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider(string $stored):bool",
+                                    {
+                                        "pattern": "/^Knowledge [A-Za-z -]+ \\([^()]+\\)$/"
+                                    }
+                                ],
+                                "name": [
+                                    "<package:theme-foundation>/src/Support/Providers/RegistersWidgetPickerCopy.php",
+                                    "static Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider():string",
+                                    {
+                                        "key": "SearchSpotlightHero",
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ]
+                            },
+                            "capell.widget.docs.version-changelog-surfaces": {
+                                "description": [
+                                    "<package:theme-foundation>/src/Support/Providers/RegistersWidgetPickerCopy.php",
+                                    "static Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider():string",
+                                    {
+                                        "key": "VersionChangelogSurfaces",
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ],
+                                "generated": [
+                                    "<package:theme-foundation>/src/Support/Providers/RegistersWidgetPickerCopy.php",
+                                    "static Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider(string $stored):bool",
+                                    {
+                                        "pattern": "/^Knowledge [A-Za-z -]+ \\([^()]+\\)$/"
+                                    }
+                                ],
+                                "name": [
+                                    "<package:theme-foundation>/src/Support/Providers/RegistersWidgetPickerCopy.php",
+                                    "static Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider():string",
+                                    {
+                                        "key": "VersionChangelogSurfaces",
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ]
                             }
                         }
                     }
