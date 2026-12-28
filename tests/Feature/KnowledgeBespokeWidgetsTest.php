@@ -16,18 +16,24 @@ use Capell\DiscoveryFoundation\Enums\PublicUrlContentType;
 use Capell\FoundationTheme\Contracts\OptionalExtensionAvailability;
 use Capell\FoundationTheme\Data\ThemeDemoInstallData;
 use Capell\FoundationTheme\Support\Demo\ThemeDemoPageInstaller;
+use Capell\Frontend\Events\FrontendRenderPreparing;
+use Capell\Frontend\Support\Render\PublicViewQueryGuard;
 use Capell\LayoutBuilder\Models\Widget;
 use Capell\LayoutBuilder\Support\Creator\WidgetCreator;
 use Capell\LayoutBuilder\Support\LayoutAreas\LayoutAreaRegistry;
 use Capell\Search\Contracts\Search;
 use Capell\Search\Drivers\SiteDiscoverySearch;
+use Capell\Search\Settings\SearchSettings;
 use Capell\ThemeKnowledge\Enums\WidgetComponentEnum;
 use Capell\ThemeKnowledge\KnowledgeThemeServiceProvider;
 use Capell\ThemeKnowledge\Support\Demo\KnowledgeDemoContent;
 use Capell\ThemeKnowledge\Tests\Fixtures\KnowledgeBaseAvailabilityStub;
 use Dom\HTMLDocument;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Vite;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\View;
@@ -135,13 +141,13 @@ it('renders real header and footer chrome on the seeded homepage through the hea
         ->toContain('<nav')
         ->toContain('<footer')
         ->toContain('id="main-content"')
-        ->toContain('Fieldnote Knowledge')
+        ->toContain('Wayside Vans')
         ->toContain('href="/theme-knowledge"')
-        ->toContain('Guides')
-        ->toContain('Ask a question')
-        ->toContain('Documentation')
-        ->toContain('Product')
-        ->toContain('Support')
+        ->toContain('Van guides')
+        ->toContain('Find my booking')
+        ->toContain('Your trip')
+        ->toContain('Help')
+        ->toContain('Contact')
         ->not->toContain('href="/"')
         ->not->toContain('capell-app/theme-knowledge')
         ->not->toContain('authoring');
@@ -208,7 +214,7 @@ it('renders each bespoke widget view with real seeded copy and expected content 
     CapellCore::clearPackages();
 });
 
-it('renders honest integration fallbacks and only exposes live search and feedback controls when routes exist', function (): void {
+it('draws search and feedback only when a package answers them', function (): void {
     bootKnowledgeThemeForBespokeWidgetTests();
 
     $searchWidget = resolve(WidgetCreator::class)->bespokeContentWidget(
@@ -241,16 +247,12 @@ it('renders honest integration fallbacks and only exposes live search and feedba
     $unavailableFeedbackHtml = view('capell-theme-knowledge::widget.feedback-footer', ['widget' => $feedbackWidget])->render();
 
     expect($unavailableSearchHtml)
-        ->toContain('data-search-unavailable')
-        ->toContain(__('capell-theme-knowledge::sections.search_hero.unavailable_heading'))
+        ->toContain('href="#getting-started"')
+        ->not->toContain('unavailable')
         ->not->toContain('<form')
         ->not->toContain('<kbd');
 
-    expect($unavailableFeedbackHtml)
-        ->toContain('data-feedback-unavailable')
-        ->toContain('Feedback is not available on this site')
-        ->not->toContain('<form')
-        ->not->toContain('<button');
+    expect(trim($unavailableFeedbackHtml))->toBe('');
 
     if (! Route::has('capell-frontend.search')) {
         Route::get('/theme-knowledge-search-live', static fn (): string => 'search')
@@ -268,12 +270,12 @@ it('renders honest integration fallbacks and only exposes live search and feedba
     $searchOnlyHtml = view('capell-theme-knowledge::widget.search-spotlight-hero', ['widget' => $searchWidget])->render();
     $searchOnlyFeedback = view('capell-theme-knowledge::widget.feedback-footer', ['widget' => $feedbackWidget])->render();
     expect($searchOnlyHtml)->toContain('<form', 'action="' . route('capell-frontend.search') . '"')
-        ->and($searchOnlyFeedback)->toContain('data-feedback-unavailable')->not->toContain('<form');
+        ->and(trim($searchOnlyFeedback))->toBe('');
 
     app()->instance(OptionalExtensionAvailability::class, new KnowledgeBaseAvailabilityStub(true, false));
     $knowledgeOnlyHtml = view('capell-theme-knowledge::widget.search-spotlight-hero', ['widget' => $searchWidget])->render();
     $knowledgeOnlyFeedback = view('capell-theme-knowledge::widget.feedback-footer', ['widget' => $feedbackWidget])->render();
-    expect($knowledgeOnlyHtml)->toContain('data-search-unavailable', 'href="#getting-started"')->not->toContain('<form')
+    expect($knowledgeOnlyHtml)->toContain('href="#getting-started"')->not->toContain('<form')
         ->and($knowledgeOnlyFeedback)->toContain('<form', 'name="helpful"');
 
     app()->instance(OptionalExtensionAvailability::class, new KnowledgeBaseAvailabilityStub(true));
@@ -285,8 +287,7 @@ it('renders honest integration fallbacks and only exposes live search and feedba
         ->toContain('<form')
         ->toContain('role="search"')
         ->toContain('type="submit"')
-        ->toContain('Search documentation')
-        ->not->toContain('data-search-unavailable')
+        ->toContain('Search the guides')
         ->not->toContain('<kbd');
 
     expect($liveFeedbackHtml)
@@ -294,7 +295,6 @@ it('renders honest integration fallbacks and only exposes live search and feedba
         ->toContain('name="helpful"')
         ->toContain('name="comment"')
         ->toContain('Missing an example')
-        ->not->toContain('data-feedback-unavailable')
         ->not->toContain('name="_token"');
 
     CapellCore::clearPackages();
@@ -332,6 +332,7 @@ it('seeds real Layout containers and a page-content Widget through ThemeDemoPage
         ->where('meta->theme_demo->theme_key', KnowledgeThemeServiceProvider::THEME_KEY)
         ->where('meta->theme_demo->surface', 'homepage')
         ->firstOrFail();
+    $site = $homepage->site()->firstOrFail();
 
     $layout = $homepage->layout;
 
@@ -350,35 +351,32 @@ it('seeds real Layout containers and a page-content Widget through ThemeDemoPage
         ->and(data_get($containers, 'footer.meta.footer.columns'))->toHaveCount(3)
         ->and(data_get($containers, 'footer.widgets'))->toBe([])
         ->and($mainWidgetKeys)->toContain('page-content')
-        ->toContain('docs-search-spotlight-hero-homepage-1')
-        ->toContain('docs-callout-admonition-system-homepage-1')
-        ->toContain('docs-version-changelog-surfaces-homepage-1')
-        ->not->toContain('docs-doc-tree-sidebar-homepage-1')
+        ->toContain(WidgetCreator::keyForSite('docs-search-spotlight-hero-homepage-1', $site))
+        ->toContain(WidgetCreator::keyForSite('docs-picture-links-homepage-1', $site))
+        ->toContain(WidgetCreator::keyForSite('docs-callout-admonition-system-homepage-1', $site))
+        ->toContain(WidgetCreator::keyForSite('docs-process-steps-homepage-1', $site))
+        ->not->toContain(WidgetCreator::keyForSite('docs-doc-tree-sidebar-homepage-1', $site))
         ->and(array_key_exists(KnowledgeThemeServiceProvider::DOCS_SIDEBAR_AREA, $containers))->toBeFalse();
 
-    $searchWidget = Widget::query()->where('key', 'docs-search-spotlight-hero-homepage-1')->firstOrFail();
-    $tocWidget = Widget::query()->where('key', 'docs-in-article-toc-scroll-spy-detail-1')->firstOrFail();
+    $searchWidget = Widget::query()->where('key', WidgetCreator::keyForSite('docs-search-spotlight-hero-homepage-1', $site))->firstOrFail();
+    $tocWidget = Widget::query()->where('key', WidgetCreator::keyForSite('docs-in-article-toc-scroll-spy-detail-1', $site))->firstOrFail();
     $tocItems = $tocWidget->meta['items'] ?? null;
 
     throw_unless(is_array($tocItems), RuntimeException::class, 'Knowledge demo table-of-contents items must be an array.');
 
-    expect($searchWidget->meta['tree'] ?? null)->toBeArray()->not->toBeEmpty();
-
     $heroHtml = view('capell-theme-knowledge::widget.search-spotlight-hero', ['widget' => $searchWidget])->render();
 
-    expect($heroHtml)->toContain('rr-search-hero-tree')
-        ->toContain('rr-hero-tree')
-        ->toContain('Getting started')
-        ->and(substr_count($heroHtml, '<h1'))->toBe(1);
+    expect($heroHtml)->toContain('Campervan help, sorted by where you are in the trip')
+        ->and(substr_count($heroHtml, '<h1'))->toBe(1)
+        ->and($searchWidget->component)->toBe('capell.widget.docs.search-spotlight-hero');
 
-    expect($searchWidget->component)->toBe('capell.widget.docs.search-spotlight-hero')
-        ->and($searchWidget->meta['heading'] ?? null)->toBe('Find what you need, fast')
-        ->and(array_column($tocItems, 'anchor'))->toBe([
-            'search-spotlight-hero',
-            'callout-admonition-system',
-            'api-reference-parameter-table',
-            'feedback-footer',
-        ]);
+    // Every heading in the list is on the page it stands on.
+    $guide = Page::query()->where('meta->theme_demo->surface', 'detail')->firstOrFail()->loadMissing('pageUrl.siteDomain');
+    $html = (string) get((string) $guide->pageUrl?->full_url)->assertOk()->getContent();
+
+    foreach (array_column($tocItems, 'anchor') as $anchor) {
+        expect($html)->toContain('id="' . $anchor . '"')->toContain('href="#' . $anchor . '"');
+    }
 
     CapellCore::clearPackages();
     resolve(ThemeRegistry::class)->reset();
@@ -402,7 +400,7 @@ it('creates a bespoke content widget through WidgetCreator with caller-supplied 
     CapellCore::clearPackages();
 });
 
-it('renders a focused upgrade action linked to the real guide and directory on the seeded get-started route', function (): void {
+it('renders a focused action linked to the real guide and directory on the seeded booking route', function (): void {
     bootKnowledgeThemeForBespokeWidgetTests();
     ThemeDemoPageInstaller::run(
         data: new ThemeDemoInstallData(
@@ -428,19 +426,19 @@ it('renders a focused upgrade action linked to the real guide and directory on t
     $cta = $document->querySelector('#layout-container-0d6e4079e36703eb .theme-cta');
 
     expect($cta)->not->toBeNull()
-        ->and(trim($document->querySelector('h1')->textContent ?? ''))->toBe('Get started with v4.2 — Fieldnote Knowledge')
-        ->and($cta?->querySelector('h2')?->textContent)->toContain('Start your v4.2 upgrade')
-        ->and(trim($cta?->querySelector('a[href="/theme-knowledge-detail"]')->textContent ?? ''))->toBe('Read the webhook guide')
+        ->and(trim($document->querySelector('h1')->textContent ?? ''))->toBe('Find my booking')
+        ->and($cta?->querySelector('h2')?->textContent)->toContain('Want to change something?')
+        ->and(trim($cta?->querySelector('a[href="/theme-knowledge-change-dates"]')->textContent ?? ''))->toBe('Change or cancel your dates')
         ->and(trim($cta?->querySelector('a[href="/theme-knowledge-directory"]')->textContent ?? ''))->toBe('Browse all guides');
 
-    get('https://docs.get-started-test.test/theme-knowledge-detail')->assertOk()->assertSee('Configuring webhooks');
-    get('https://docs.get-started-test.test/theme-knowledge-directory')->assertOk()->assertSee('Every guide, organised the way you actually look for it');
+    get('https://docs.get-started-test.test/theme-knowledge-detail')->assertOk()->assertSee('Ask the van by text message');
+    get('https://docs.get-started-test.test/theme-knowledge-directory')->assertOk()->assertSee('Every guide we have written');
 
     CapellCore::clearPackages();
     resolve(ThemeRegistry::class)->reset();
 });
 
-it('serves distinct directory pages through real GET navigation on the seeded Knowledge route', function (): void {
+it('serves distinct pages of a listing through real GET navigation on the seeded Knowledge route', function (): void {
     bootKnowledgeThemeForBespokeWidgetTests();
     ThemeDemoPageInstaller::run(
         data: new ThemeDemoInstallData(
@@ -452,8 +450,8 @@ it('serves distinct directory pages through real GET navigation on the seeded Kn
         themeName: 'Knowledge',
         contentProvider: new KnowledgeDemoContent,
     );
-    $firstResponse = get('https://docs.directory-test.test/theme-knowledge-directory')->assertOk();
-    $secondResponse = get('https://docs.directory-test.test/theme-knowledge-directory?page=2')->assertOk();
+    $firstResponse = get('https://docs.directory-test.test/theme-knowledge-search')->assertOk();
+    $secondResponse = get('https://docs.directory-test.test/theme-knowledge-search?page=2')->assertOk();
     $first = HTMLDocument::createFromString((string) $firstResponse->getContent(), LIBXML_NOERROR);
     $second = HTMLDocument::createFromString((string) $secondResponse->getContent(), LIBXML_NOERROR);
     $urls = static function (HTMLDocument $document): array {
@@ -467,19 +465,12 @@ it('serves distinct directory pages through real GET navigation on the seeded Kn
     $firstItems = $urls($first);
     $secondItems = $urls($second);
 
-    expect($firstItems)->toHaveCount(3)
-        ->and($secondItems)->toHaveCount(1)
-        ->and(array_merge($firstItems, $secondItems))->toEqualCanonicalizing([
-            'https://docs.directory-test.test/theme-knowledge-detail',
-            'https://docs.directory-test.test/theme-knowledge-contact',
-            'https://docs.directory-test.test/theme-knowledge-cta',
-            'https://docs.directory-test.test/theme-knowledge-search',
-        ])
+    expect($firstItems)->toHaveCount(6)
+        ->and($secondItems)->toHaveCount(6)
         ->and(array_intersect($firstItems, $secondItems))->toBe([])
         ->and($first->querySelector('.theme-content-listing nav a[rel="next"]')?->getAttribute('href'))
-        ->toBe('https://docs.directory-test.test/theme-knowledge-directory?page=2')
+        ->toBe('https://docs.directory-test.test/theme-knowledge-search?page=2')
         ->and($second->querySelector('.theme-content-listing nav a[aria-current="page"]')?->textContent)->toBe('2')
-        ->and($second->querySelector('.theme-content-listing nav a[rel="next"]'))->toBeNull()
         ->and($firstResponse->getContent())->not->toContain('wire:click')->not->toContain('create_redirect=')->not->toContain('preview=');
 
     CapellCore::clearPackages();
@@ -548,6 +539,67 @@ it('submits the public Knowledge search hero to Search without Knowledge Base an
     CapellCore::clearPackages();
     resolve(ThemeRegistry::class)->reset();
 });
+
+it('opens the start page without asking the database while it is drawn, whatever Search is', function (string $search, bool $hasSearchBox): void {
+    bootKnowledgeThemeForBespokeWidgetTests();
+    $chrome = resolve(ThemeChromeRegistry::class);
+    $chrome->registerHeader('capell-theme-knowledge::header.index', 'Knowledge');
+    $chrome->registerFooter('capell-theme-knowledge::footer', 'Knowledge');
+    $this->registerAndMigrateSettings(['2026_05_10_190869_01_add_search_settings'], dirname(__DIR__, 3) . '/search/database/settings');
+    $settings = resolve(SearchSettings::class);
+    $settings->enabled = $search !== 'off';
+    $settings->save();
+
+    ThemeDemoPageInstaller::run(
+        data: new ThemeDemoInstallData(
+            siteNames: ['Knowledge Start Page'],
+            languageCodes: ['en'],
+            baseUrl: 'https://docs.start-page.test',
+        ),
+        themeKey: KnowledgeThemeServiceProvider::THEME_KEY,
+        themeName: 'Knowledge',
+        contentProvider: new KnowledgeDemoContent,
+    );
+    $homepage = Page::query()
+        ->where('meta->theme_demo->theme_key', KnowledgeThemeServiceProvider::THEME_KEY)
+        ->where('meta->theme_demo->surface', 'homepage')
+        ->firstOrFail();
+    $homepage->loadMissing('pageUrl.siteDomain');
+    $pageUrl = $homepage->pageUrl;
+    throw_unless($pageUrl instanceof PageUrl, RuntimeException::class);
+
+    if ($search === 'on disk, not installed') {
+        CapellCore::forcePackageInstalled('capell-app/search', false);
+        // A package that is not installed starts nothing, so nothing of Search is loaded ahead and its header is not there.
+        Event::listen(FrontendRenderPreparing::class, static function (FrontendRenderPreparing $event): void {
+            $event->context->setFrontendData('search.enabled', null);
+            $event->context->setFrontendData('search.header.enabled', false);
+            $event->context->setFrontendData('search.header.visible', false);
+        });
+    }
+
+    app()->forgetScopedInstances();
+    $whileDrawing = [];
+    DB::listen(static function (QueryExecuted $query) use (&$whileDrawing): void {
+        if (resolve(PublicViewQueryGuard::class)->isActive()) {
+            $whileDrawing[] = $query->sql;
+        }
+    });
+
+    $response = get($pageUrl->full_url)->assertOk();
+    $document = HTMLDocument::createFromString((string) $response->getContent(), LIBXML_NOERROR);
+
+    expect($whileDrawing)->toBe([])
+        ->and($document->querySelector('#search-spotlight-hero h1')?->textContent)->not->toBeEmpty()
+        ->and($document->querySelector('#search-spotlight-hero form[role="search"]') !== null)->toBe($hasSearchBox);
+
+    CapellCore::clearPackages();
+    resolve(ThemeRegistry::class)->reset();
+})->with([
+    'Search on' => ['on', true],
+    'Search off' => ['off', false],
+    'Search on disk, not installed' => ['on disk, not installed', false],
+]);
 
 it('adds the active CSP nonce to the API copy interaction', function (): void {
     bootKnowledgeThemeForBespokeWidgetTests();

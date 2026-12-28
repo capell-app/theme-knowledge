@@ -1,50 +1,68 @@
 @php
     $admonitions = is_array($widget->getMeta('admonitions')) ? $widget->getMeta('admonitions') : [];
     $variant = (string) ($widget->getMeta('variant') ?? 'block');
+    $phone = trim((string) $widget->getMeta('phone'));
+    $digits = (string) preg_replace('/[^0-9+]/', '', (string) preg_replace('/\(0\)/', '', $phone));
+    $phoneUrl = strlen($digits) >= 3 && preg_match('/\p{L}/u', $phone) !== 1 ? 'tel:' . $digits : null;
+    $bandHeading = trim((string) $widget->getMeta('heading'));
+    $bandText = trim((string) $widget->getMeta('text'));
+    $kindOf = static fn (mixed $admonition): string => in_array(data_get($admonition, 'kind'), ['tip', 'warning', 'danger'], true) ? (string) data_get($admonition, 'kind') : 'note';
 @endphp
 
 {{--
-    `callout-admonition-system` — note/warning/danger/tip boxes, visually
-    distinct via the `--rr-note`/`--rr-warning`/`--rr-danger`/`--rr-tip` CSS
-    custom properties (never hardcoded hex — see `ThemeDarkModeParityTest`),
-    each derived from the theme's accent/foreground tokens so dark-mode
-    presets stay legible without a separate dark palette.
+    `callout-admonition-system` - what a reader must not miss.
 
-    Two variants:
-    - `block` (default): the full block layout with a labelled heading row.
-    - `inline`: a compact single-line treatment for dense reference tables
-      (`.rr-admonition-inline`).
+    - `block` (default) and `inline`: notes, tips and warnings.
+    - `phone`: one number across the page in the lamp colour, for the case that cannot wait.
 --}}
-<section
-    id="callout-admonition-system"
-    class="rr-shell rr-section rr-section-field"
->
-    <div class="rr-section-inner">
-        <div style="display: grid; gap: 0.85rem">
-            @foreach ($admonitions as $admonition)
-                @php
-                    $kind = (string) data_get($admonition, 'kind', 'note');
-                    $kindClass = match ($kind) {
-                        'tip' => 'rr-admonition-tip',
-                        'warning' => 'rr-admonition-warning',
-                        'danger' => 'rr-admonition-danger',
-                        default => 'rr-admonition-note',
-                    };
-                    $kindLabel = match ($kind) {
-                        'tip' => __('capell-theme-knowledge::sections.admonitions.label_tip'),
-                        'warning' => __('capell-theme-knowledge::sections.admonitions.label_warning'),
-                        'danger' => __('capell-theme-knowledge::sections.admonitions.label_danger'),
-                        default => __('capell-theme-knowledge::sections.admonitions.label_note'),
-                    };
-                @endphp
+@if ($variant === 'phone' && ($phone !== '' || $bandHeading !== '' || $bandText !== ''))
+    <section class="rr-shell rr-section rr-phone">
+        <div class="rr-section-inner">
+            @if ($phone !== '')
+                <p class="rr-phone-line">
+                    @if ($phoneUrl !== null)
+                        <a
+                            href="{{ $phoneUrl }}"
+                            class="rr-phone-number"
+                            >{{ $phone }}</a
+                        >
+                    @else
+                        <span class="rr-phone-number">{{ $phone }}</span>
+                    @endif
+                </p>
+            @endif
 
-                <div
-                    class="rr-admonition {{ $kindClass }} {{ $variant === 'inline' ? 'rr-admonition-inline' : '' }}"
-                >
-                    <p class="rr-admonition-label">{{ $kindLabel }}</p>
-                    <p>{{ data_get($admonition, 'body', '') }}</p>
+            @if ($bandHeading !== '' || $bandText !== '')
+                <div>
+                    @if ($bandHeading !== '')
+                        <h2>{{ $bandHeading }}</h2>
+                    @endif
+
+                    @if ($bandText !== '')
+                        <p>{{ $bandText }}</p>
+                    @endif
                 </div>
-            @endforeach
+            @endif
         </div>
-    </div>
-</section>
+    </section>
+@endif
+
+@if ($variant !== 'phone' && $admonitions !== [])
+    <section
+        id="callout-admonition-system"
+        class="rr-shell rr-section rr-notes-section"
+    >
+        <div class="rr-section-inner">
+            <div class="rr-notes">
+                @foreach ($admonitions as $admonition)
+                    <div
+                        class="rr-admonition rr-admonition-{{ $kindOf($admonition) }} {{ $variant === 'inline' ? 'rr-admonition-inline' : '' }}"
+                    >
+                        <p class="rr-admonition-label">{{ __('capell-theme-knowledge::sections.admonitions.label_' . $kindOf($admonition)) }}</p>
+                        <p>{{ data_get($admonition, 'body', '') }}</p>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </section>
+@endif

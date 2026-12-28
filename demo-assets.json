@@ -5,15 +5,101 @@
             "file": "publishes/demo-media/first-screen.webp",
             "role": "first-screen",
             "width": 1600,
-            "height": 900,
-            "sha256": "c5c23b68e99627b33a8b311ed957c49a413e3374d6e9bdb922795205d99923d1",
-            "licence": "Capell-owned original artwork",
-            "rights": "Generated for Capell demo content. Capell holds all rights; no third-party licence applies.",
+            "height": 1067,
+            "sha256": "9101db63d78bcee1d8f4d966b5aebfd9519dbcbf85eaafecda0f5af2f7dde851",
+            "licence": "CC0 1.0",
+            "rights": "Dedicated to the public domain by its maker; no credit is required.",
             "provenance": {
-                "provider": "codex",
-                "model": "codex image_generation",
-                "prompt": "a quiet modern library with long reading tables; wide hero image. Original editorial photograph-style image. Natural light, considered composition, a quiet area for overlaid copy. No text, lettering, logos, watermarks, signage, readable screens, brand marks or recognisable real people.",
-                "generatedAt": "2026-11-15"
+                "kind": "photograph",
+                "source": "https://commons.wikimedia.org/wiki/File:Camper_Numero_Uno_(Unsplash).jpg",
+                "maker": "Billy Williams",
+                "subject": "A blue campervan with a raised roof parked beside the sea",
+                "retrievedAt": "2026-12-24"
+            }
+        },
+        {
+            "id": "pool/roadside/stove-1",
+            "file": "publishes/demo-media/roadside/stove-1.webp",
+            "role": "section",
+            "width": 760,
+            "height": 1024,
+            "sha256": "970d16123a28e25a3792e17cb9248af4dc4e312bf28b36d309704c432c52be20",
+            "licence": "CC0 1.0",
+            "rights": "Dedicated to the public domain by its maker; no credit is required.",
+            "provenance": {
+                "kind": "photograph",
+                "source": "https://commons.wikimedia.org/wiki/File:Coffee_while_camping_(Unsplash).jpg",
+                "maker": "Brandi Redd",
+                "subject": "A camping stove boiling a pot of water, cut from a wider photograph; lettering on the gas bottle and boxes is softened",
+                "retrievedAt": "2026-12-24"
+            }
+        },
+        {
+            "id": "pool/roadside/woods-1",
+            "file": "publishes/demo-media/roadside/woods-1.webp",
+            "role": "section",
+            "width": 1600,
+            "height": 1065,
+            "sha256": "7bddc36812ac9f9261ded7743d512ff8c447876a1780ca096a93b88472e2f5b7",
+            "licence": "CC0 1.0",
+            "rights": "Dedicated to the public domain by its maker; no credit is required.",
+            "provenance": {
+                "kind": "photograph",
+                "source": "https://commons.wikimedia.org/wiki/File:Camping_Car_(Unsplash).jpg",
+                "maker": "Remy_Loz",
+                "subject": "A yellow campervan parked among autumn trees",
+                "retrievedAt": "2026-12-24"
+            }
+        },
+        {
+            "id": "pool/roadside/pan-1",
+            "file": "publishes/demo-media/roadside/pan-1.webp",
+            "role": "section",
+            "width": 1600,
+            "height": 1067,
+            "sha256": "e0a35970c92c997f67bb98b31e391424d5395c2de1eb1c4e4f4d125ad8a43ccc",
+            "licence": "CC0 1.0",
+            "rights": "Dedicated to the public domain by its maker; no credit is required.",
+            "provenance": {
+                "kind": "photograph",
+                "source": "https://commons.wikimedia.org/wiki/File:Cooking_While_Camping_(Unsplash).jpg",
+                "maker": "Dan Edwards",
+                "subject": "Tomatoes and courgette cooking in a pan over a wood fire",
+                "retrievedAt": "2026-12-24"
+            }
+        },
+        {
+            "id": "pool/roadside/night-1",
+            "file": "publishes/demo-media/roadside/night-1.webp",
+            "role": "section",
+            "width": 1600,
+            "height": 1067,
+            "sha256": "4ce590332f393870cec082df3db0cbf9b3a79c1819f0794d798bcc0281c29478",
+            "licence": "CC0 1.0",
+            "rights": "Dedicated to the public domain by its maker; no credit is required.",
+            "provenance": {
+                "kind": "photograph",
+                "source": "https://commons.wikimedia.org/wiki/File:Clear_night_sky_over_tents_(Unsplash).jpg",
+                "maker": "Văn Ngọc Tăng",
+                "subject": "Two lit tents among rocks under a starry sky",
+                "retrievedAt": "2026-12-24"
+            }
+        },
+        {
+            "id": "pool/roadside/dawn-1",
+            "file": "publishes/demo-media/roadside/dawn-1.webp",
+            "role": "section",
+            "width": 1600,
+            "height": 1067,
+            "sha256": "495aa7cb18670dc5159ae3fb1934c5aec35eb66c5068bc45295ed7e5062a8123",
+            "licence": "CC0 1.0",
+            "rights": "Dedicated to the public domain by its maker; no credit is required.",
+            "provenance": {
+                "kind": "photograph",
+                "source": "https://commons.wikimedia.org/wiki/File:Camping_in_the_mountains_(Unsplash).jpg",
+                "maker": "Christopher Jolly",
+                "subject": "A tent on a hillside at dawn with mountains and low cloud behind",
+                "retrievedAt": "2026-12-24"
             }
         }
     ]

@@ -18,6 +18,10 @@ final class InstallKnowledgeThemeDemoAction implements InstallsThemeDemo
 
     public function handle(ThemeDemoInstallData $data): int
     {
-        return ThemeDemoPageInstaller::run($data, 'knowledge', 'Knowledge', new KnowledgeDemoContent);
+        $result = ThemeDemoPageInstaller::run($data, 'knowledge', 'Knowledge', new KnowledgeDemoContent);
+
+        SeedKnowledgeDemoSectionsAction::run($data);
+
+        return $result;
     }
 }

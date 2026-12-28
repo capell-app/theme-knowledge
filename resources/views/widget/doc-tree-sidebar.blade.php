@@ -1,28 +1,54 @@
 @php
+    use Capell\ThemeKnowledge\Support\PageTree;
+
     $heading = (string) ($widget->getMeta('heading') ?? __('capell-theme-knowledge::sections.doc_tree.heading'));
     $tree = is_array($widget->getMeta('tree')) ? $widget->getMeta('tree') : [];
-    $currentUrl = (string) ($widget->getMeta('currentUrl') ?? '');
+    $currentUrl = PageTree::current($widget->getMeta('currentUrl'));
+    $neighbours = PageTree::neighbours($tree, $currentUrl);
     $variant = (string) ($widget->getMeta('variant') ?? 'nested');
 @endphp
 
 {{--
-    `doc-tree-sidebar` — a native `<details>`-based collapsible tree, no JS
-    required for expand/collapse (§0.4: near-zero per-theme JS). Rendered
-    into the brand-new `docs-sidebar` Layout Builder area (Wave 6, §E).
+    `doc-tree-sidebar` - the pages of a manual as groups that open and close, without a script. It stands in the
+    `docs-sidebar` area beside the text.
 
-    Two variants:
-    - `nested` (default): folders may contain folders, native `<details>`
-      nesting throughout.
-    - `flat-groups`: one level of `<details>` groups, each containing only
-      leaf links — a flatter, denser index for smaller doc trees.
+    - `nested` (default): only the group of the page being read is open.
+    - `flat-groups`: every group is open.
 
-    `rr-shell` is carried on this widget's root for the same reason
-    documented in Night Shift's bespoke widget views.
+    The pages before and after the one being read follow the text, in the order of the groups.
 --}}
-@include('capell-theme-knowledge::partials.doc-tree', [
-    'heading' => $heading,
-    'tree' => $tree,
-    'currentUrl' => $currentUrl,
-    'variant' => $variant,
-    'navClass' => 'rr-shell',
-])
+@if ($neighbours['previous'] !== null || $neighbours['next'] !== null)
+    <nav
+        class="rr-shell rr-way"
+        aria-label="{{ __('capell-theme-knowledge::sections.way.label') }}"
+    >
+        @foreach (['previous' => 'prev', 'next' => 'next'] as $side => $relation)
+            @if ($neighbours[$side] !== null)
+                <a
+                    href="{{ $neighbours[$side]['url'] }}"
+                    rel="{{ $relation }}"
+                    class="rr-way-link rr-way-{{ $side }}"
+                >
+                    <span
+                        class="rr-way-side"
+                        >{{ __('capell-theme-knowledge::sections.way.' . $side) }}</span
+                    >
+                    <span
+                        class="rr-way-title"
+                        >{{ $neighbours[$side]['label'] }}</span
+                    >
+                </a>
+            @endif
+        @endforeach
+    </nav>
+@endif
+
+@if ($tree !== [])
+    @include('capell-theme-knowledge::partials.doc-tree', [
+        'heading' => $heading,
+        'tree' => $tree,
+        'currentUrl' => $currentUrl,
+        'variant' => $variant,
+        'navClass' => 'rr-shell rr-tree-nav',
+    ])
+@endif

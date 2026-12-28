@@ -1,327 +1,322 @@
-/* Knowledge — a quiet, scannable docs/knowledge-base register: paper-light
-   surfaces, an ink-toned serif-option heading face, minimized CTAs, and a
-   doc-tree/search/admonition vocabulary built for reading, not converting. */
+@import '../../../theme-foundation/resources/css/theme/site-chrome.css';
+@import '../../../theme-foundation/resources/css/theme/chrome.css';
 
 /*
- * Layout-native conversion note (mirrors Platform's task C2): Knowledge
- * ships no `ThemeRenderer`/`page.blade.php` page shell, so nothing renders a
- * single renderer-owned page shell. The demo layout carries `.rr-shell` on
- * its real `main` container, while `--theme-*` preset tokens are injected at
- * `:root` by the frontend package's head-token component. Theme-specific
- * tokens therefore resolve on the main reading surface, chrome, and widgets:
- * `resources/views/header/index.blade.php`, `resources/views/footer.blade.php`,
- * and the seven bespoke `resources/views/widget/*.blade.php` views.
+ * Knowledge: help that starts with where the visitor is. Evening blue bands and
+ * lamp yellow on plain paper, soft serif headings, and guides that are easy to
+ * read.
  *
- * All physical-direction properties in this file use logical properties
- * (`inset-inline-start/end`, `margin-inline-start/end`, `text-align: start`)
- * per the fleet-wide RTL guard — see `ThemeRtlLogicalPropertyGuardTest`.
+ * Capell writes the owner's colours and fonts on :root as --theme-*. Everything
+ * here comes from them, so any colour an owner picks stays readable:
+ *
+ * - the dark bands take the hue of the main colour and never its lightness;
+ * - the lamp takes the hue of the accent and is always pale, with dark words;
+ * - words in the accent are moved away from the paper until they read well.
+ *
+ * Directions are logical (inline-start, inline-end), so a right-to-left page
+ * turns by itself.
  */
-.rr-shell {
-    --rr-ink: var(--theme-foreground, oklch(20.65% 0.0129 67.44));
-    --rr-muted: color-mix(in srgb, var(--rr-ink) 62%, transparent);
-    --rr-faint: color-mix(in srgb, var(--rr-ink) 68%, transparent);
-    --rr-line: color-mix(in srgb, var(--rr-ink) 14%, transparent);
-    --rr-line-soft: color-mix(in srgb, var(--rr-ink) 8%, transparent);
-    --rr-accent: var(--theme-accent, oklch(46.28% 0.0952 165.87));
-    --rr-accent-soft: color-mix(in srgb, var(--rr-accent) 14%, transparent);
-    --rr-accent-line: color-mix(in srgb, var(--rr-accent) 38%, transparent);
-    --rr-paper: var(--theme-surface, oklch(98.42% 0.0043 84.57));
-    --rr-panel: color-mix(in srgb, var(--rr-paper) 92%, var(--rr-ink) 3%);
-    --rr-panel-raised: color-mix(
-        in srgb,
-        var(--rr-paper) 84%,
-        var(--rr-ink) 5%
+
+/* ------------------------------------------------------------------ colours */
+
+.rr-shell,
+body:has(.rr-shell) {
+    --rr-paper: var(--theme-surface, #ffffff);
+    --rr-ink: var(--theme-foreground, #101d36);
+    --rr-accent: var(--theme-accent, #8a5a00);
+    --rr-accent-text: var(--rr-ink);
+    --rr-sea: #14284a;
+    --rr-night: #251f3f;
+    --rr-lamp: #ffcf70;
+    --rr-on-lamp: #101d36;
+    --rr-band: var(--rr-lamp);
+    --rr-on-band: var(--rr-on-lamp);
+    --rr-button: var(--rr-sea);
+    --rr-on-button: #ffffff;
+    --rr-mist: color-mix(
+        in oklab,
+        var(--theme-primary, #14284a) 10%,
+        var(--rr-paper)
     );
-    --rr-field: color-mix(in srgb, var(--rr-accent) 3%, var(--rr-paper));
-    --rr-note: oklch(55.2% 0.14 250);
-    --rr-warning: oklch(68.5% 0.16 75);
-    --rr-danger: oklch(56.8% 0.19 25);
-    --rr-tip: oklch(58.4% 0.14 165);
+    --rr-panel: var(--rr-mist);
+    --rr-muted: color-mix(in srgb, var(--rr-ink) 78%, var(--rr-paper));
+    --rr-line: color-mix(in srgb, var(--rr-ink) 46%, var(--rr-paper));
+    --rr-line-soft: color-mix(in srgb, var(--rr-ink) 18%, var(--rr-paper));
+    --rr-note: #2f6fb5;
+    --rr-tip: #1f7a55;
+    --rr-warning: #b06f00;
+    --rr-danger: #b3372b;
     --rr-heading-scale: 1;
-    --rr-ease: cubic-bezier(0.2, 0.85, 0.3, 1);
-    container: rr-tokens / normal;
-    background: var(--rr-paper);
-    color: var(--rr-ink);
-    font-family: var(--theme-body-font, 'Inter'), system-ui, sans-serif;
-    font-size: 1rem;
-    line-height: 1.65;
+    --rr-gutter: clamp(1.25rem, 4.45vw, 4rem);
+    --rr-space: clamp(3.25rem, 7vw, 6.5rem);
+    --rr-width: 90rem;
+    --rr-heading-face: var(--theme-heading-font, 'Fraunces', Georgia, serif);
 }
 
-/* Late Edition is a real reading-night palette: surfaces, text, controls,
-   borders, notes, and status accents all move together under the shared dark
-   class. Derived component rules below remain unchanged and therefore keep
-   the same coverage as the paper-light preset. */
-.dark .rr-shell {
+@supports (color: oklch(from red l c h)) {
+    .rr-shell,
+    body:has(.rr-shell) {
+        --rr-sea: oklch(
+            from var(--theme-primary, #14284a) min(l, 0.28) min(c, 0.09) h
+        );
+        --rr-night: oklch(from var(--rr-sea) 0.26 min(c, 0.06) calc(h + 30));
+        --rr-lamp: oklch(from var(--rr-accent) 0.88 min(c * 1.25, 0.13) h);
+        --rr-on-lamp: oklch(from var(--rr-sea) 0.24 c h);
+        --rr-accent-probe: color-mix(
+            in oklab,
+            var(--rr-accent) 40%,
+            oklch(from var(--rr-paper) clamp(0, (l - 0.6) * 9999, 1) 0 0)
+        );
+        --rr-accent-text: oklch(
+            from var(--rr-accent-probe)
+                calc(
+                    clamp(0, (l - 0.5) * 9999, 1) * min((l - 0.6) / 0.4, 0.5) +
+                        clamp(0, (0.5 - l) * 9999, 1) * max(l / 0.4, 0.78)
+                )
+                calc(c / 0.4) h
+        );
+    }
+}
+
+.dark .rr-shell,
+.dark body:has(.rr-shell) {
     color-scheme: dark;
-    --rr-ink: var(--foundation-heading-fg);
-    --rr-muted: color-mix(in srgb, var(--rr-ink) 74%, transparent);
-    --rr-faint: color-mix(in srgb, var(--rr-ink) 56%, transparent);
-    --rr-line: color-mix(in srgb, var(--rr-ink) 24%, transparent);
-    --rr-line-soft: color-mix(in srgb, var(--rr-ink) 13%, transparent);
-    --rr-accent: color-mix(
-        in srgb,
-        var(--theme-accent, #3ddc97) 35%,
-        var(--rr-ink)
-    );
-    --rr-accent-soft: color-mix(in srgb, var(--rr-accent) 20%, transparent);
-    --rr-accent-line: color-mix(in srgb, var(--rr-accent) 58%, transparent);
     --rr-paper: var(--foundation-page-bg);
-    --rr-panel: var(--foundation-surface-bg);
-    --rr-panel-raised: var(--foundation-card-bg);
-    --rr-field: var(--foundation-muted-bg);
+    --rr-ink: var(--foundation-heading-fg);
+    --rr-mist: color-mix(in srgb, var(--rr-ink) 9%, var(--rr-paper));
+    --rr-sea: #0b1730;
+    --rr-night: #1a1530;
+    --rr-band: #3a2c0c;
+    --rr-on-band: var(--rr-lamp);
+    --rr-button: var(--rr-lamp);
+    --rr-on-button: var(--rr-on-lamp);
     --rr-note: #8ac7ff;
+    --rr-tip: #6ce0b4;
     --rr-warning: #f2c471;
     --rr-danger: #ff9d91;
+}
+
+@supports (color: oklch(from red l c h)) {
+    .dark .rr-shell,
+    .dark body:has(.rr-shell) {
+        --rr-sea: oklch(
+            from var(--theme-primary, #14284a) min(l, 0.2) min(c, 0.06) h
+        );
+        --rr-night: oklch(from var(--rr-sea) 0.21 min(c, 0.05) calc(h + 30));
+        --rr-band: oklch(from var(--rr-accent) 0.31 min(c, 0.06) h);
+    }
+}
+
+/* What stands on the evening blue: pale words, and the lamp for links. The
+   site's own header and footer are blue unless they carry a logo, because a
+   logo is chosen for the colour of the page. */
+.rr-shell.rr-navbar,
+.rr-shell.rr-footer,
+.rr-shell.rr-opening,
+.rr-shell.rr-doors,
+.rr-shell.rr-site-header:not(:has(.header-logo)),
+.rr-shell.rr-site-footer:not(:has(.footer-logo)) {
+    --rr-paper: var(--rr-sea);
+    --rr-ink: #ffffff;
+    --rr-accent-text: var(--rr-lamp);
+    --rr-button: var(--rr-lamp);
+    --rr-on-button: var(--rr-on-lamp);
+    --rr-panel: color-mix(in srgb, #ffffff 9%, var(--rr-sea));
+    --rr-muted: color-mix(in srgb, #ffffff 84%, var(--rr-sea));
+    --rr-line: color-mix(in srgb, #ffffff 50%, var(--rr-sea));
+    --rr-line-soft: color-mix(in srgb, #ffffff 22%, var(--rr-sea));
+    --rr-note: #8ac7ff;
     --rr-tip: #6ce0b4;
+    --rr-warning: #f2c471;
+    --rr-danger: #ff9d91;
 }
 
-/* The inherited layout owns the outer main canvas. Match it to Knowledge's
-   active Theme Studio surface so dark presets do not leave light gutters
-   around the max-width documentation grid. */
-.capell-layout-main:has(> .grow > .rr-shell) {
-    background: var(--theme-surface, oklch(98.42% 0.0043 84.57));
+/* Foundation's page widgets on this theme's paper take this theme's colours. */
+.rr-shell :is(.widget, .capell-asset-banners) {
+    --foundation-page-bg: var(--rr-paper);
+    --foundation-surface-bg: var(--rr-paper);
+    --foundation-card-bg: var(--rr-paper);
+    --foundation-muted-bg: var(--rr-mist);
+    --foundation-heading-fg: var(--rr-ink);
+    --foundation-body-fg: var(--rr-ink);
+    --foundation-muted-fg: var(--rr-muted);
+    --foundation-border: var(--rr-line-soft);
+    --foundation-accent: var(--rr-accent-text);
+    --foundation-primary-action: var(--rr-accent-text);
+    --foundation-primary-action-fg: var(--rr-paper);
 }
 
-.dark .capell-layout-main:has(> .grow > .rr-shell) {
-    background: var(--foundation-page-bg);
+/* The colours of the site's own header and footer; see Foundation's site-chrome.css. */
+.rr-shell.theme-site-chrome {
+    --site-chrome-paper: var(--rr-paper);
+    --site-chrome-ink: var(--rr-ink);
+    --site-chrome-accent: var(--rr-accent-text);
 }
 
-.rr-shell h1,
-.rr-shell h2,
-.rr-shell h3 {
+/* ---------------------------------------------------------------- the page */
+
+.rr-shell {
+    background: var(--rr-paper);
     color: var(--rr-ink);
-    font-family: var(--theme-heading-font, 'Source Serif 4', Georgia, serif);
-    font-weight: 600;
-    letter-spacing: -0.008em;
+    container: rr-tokens / normal;
+    font-family: var(--theme-body-font, 'Manrope'), system-ui, sans-serif;
+    font-size: 1.125rem;
+    line-height: 1.55;
+    overflow-wrap: break-word;
 }
 
-/* The shared CTA card supplies its own inverse text colour. */
+/* A layout that an owner made has no shell of its own around the text. */
+body:has(.rr-shell) .capell-layout-main {
+    background: var(--rr-paper);
+    color: var(--rr-ink);
+}
+
+.rr-shell :is(h1, h2, h3, h4),
+body:has(.rr-shell) .capell-standard-page-content :is(h1, h2, h3, h4) {
+    color: var(--rr-ink);
+    font-family: var(--rr-heading-face);
+    font-weight: 600;
+    letter-spacing: -0.012em;
+    line-height: 1.1;
+    margin-block: 0;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+    word-break: normal;
+}
+
+/* The shared call to action supplies its own inverse text colour. */
 .rr-shell .theme-cta h2 {
     color: inherit;
 }
 
-.rr-shell h1 {
-    font-size: clamp(2.1rem, 4vw, 3.4rem);
+.rr-shell h1,
+body:has(.rr-shell) .capell-standard-page-content > h1 {
+    font-size: calc(clamp(2.25rem, 3.75vw, 3.375rem) * var(--rr-heading-scale));
     line-height: 1.08;
-    margin-block: 0;
-    text-wrap: balance;
 }
 
-.rr-shell h2 {
-    font-size: clamp(1.55rem, 2.4vw, 2.15rem);
-    line-height: 1.15;
-    margin-block: 0;
-    text-wrap: balance;
+.rr-shell h2,
+body:has(.rr-shell) .theme-contact-split h2 {
+    font-size: calc(clamp(1.75rem, 2.8vw, 2.5rem) * var(--rr-heading-scale));
 }
 
 .rr-shell h3 {
-    font-size: 1.02rem;
-    line-height: 1.35;
-    margin: 0;
-    text-wrap: balance;
+    font-size: calc(1.25rem * var(--rr-heading-scale));
+    line-height: 1.3;
 }
 
 .rr-shell a:focus-visible,
 .rr-shell button:focus-visible,
 .rr-shell input:focus-visible,
+.rr-shell select:focus-visible,
+.rr-shell textarea:focus-visible,
 .rr-shell summary:focus-visible,
 .rr-shell [tabindex]:focus-visible {
+    border-radius: 0.25rem;
     box-shadow:
-        0 0 0 2px var(--rr-paper),
-        0 0 0 4px var(--rr-accent);
+        0 0 0 3px var(--rr-paper),
+        0 0 0 6px var(--rr-accent-text);
     outline: 2px solid transparent;
     outline-offset: 3px;
 }
 
 .rr-shell ::selection {
-    background: color-mix(in srgb, var(--rr-accent) 24%, transparent);
-    color: var(--rr-ink);
+    background: var(--rr-lamp);
+    color: var(--rr-on-lamp);
 }
-
-/* Portable CMS copy becomes the documentation front matter instead of a
-   generic marketing hero. Presentation stays in CSS; seeded content remains
-   simple headings and paragraphs that can survive a theme change. */
-.rr-shell .capell-page-content {
-    background: var(--rr-field);
-    border-bottom: 1px solid var(--rr-line-soft);
-    margin-block: 0;
-}
-
-.rr-shell .capell-page-content .capell-standard-page {
-    max-width: 68rem;
-}
-
-.rr-shell .capell-page-content .capell-standard-page-content {
-    color: var(--rr-muted);
-    max-width: 44rem;
-    padding-block: clamp(3.5rem, 7vw, 6.5rem);
-}
-
-.rr-shell .capell-page-content .capell-standard-page-content :is(h1, h2, h3) {
-    color: var(--rr-ink);
-}
-
-.rr-shell .capell-page-content .capell-standard-page-content > h2 {
-    font-size: clamp(1.2rem, 2vw, 1.5rem);
-    margin-block-start: 1.75rem;
-}
-
-.rr-shell .capell-page-content .capell-standard-page-content > p {
-    font-size: clamp(1rem, 0.35vw + 0.95rem, 1.125rem);
-    line-height: 1.75;
-}
-
-.rr-skip-link {
-    background: var(--rr-accent);
-    border-radius: 0.4rem;
-    color: var(--rr-paper);
-    font-weight: 700;
-    inset-inline-start: 1rem;
-    padding: 0.75rem 1.1rem;
-    position: fixed;
-    top: 1rem;
-    transform: translateY(-150%);
-    z-index: 50;
-}
-
-.rr-skip-link:focus {
-    transform: translateY(0);
-}
-
-/* ---------------------------------------------------------------- sections */
 
 .rr-section {
-    border-top: 1px solid var(--rr-line-soft);
     position: relative;
 }
 
 .rr-section-raised {
-    background: var(--rr-panel);
-}
-
-.rr-section-field {
-    background: var(--rr-field);
-}
-
-.rr-shell .theme-contact-split {
-    background: var(--rr-paper);
-}
-
-.rr-shell .theme-contact-split > div > div > p {
-    color: var(--rr-muted);
+    background: var(--rr-mist);
 }
 
 .rr-section-inner {
     margin-inline: auto;
-    max-width: 74rem;
-    padding: clamp(2.75rem, 6vw, 5rem) clamp(1.5rem, 4vw, 3rem);
+    max-width: var(--rr-width);
+    padding: var(--rr-space) var(--rr-gutter);
 }
 
 .rr-eyebrow {
-    align-items: center;
-    color: var(--rr-accent);
-    display: inline-flex;
-    font-size: 0.78rem;
+    color: var(--rr-accent-text);
+    font-size: 1rem;
     font-weight: 700;
-    gap: 0.5rem;
-    letter-spacing: 0.04em;
-    margin: 0 0 0.9rem;
-    text-transform: uppercase;
+    margin: 0 0 0.75rem;
 }
 
 .rr-lede {
     color: var(--rr-muted);
-    font-size: clamp(1rem, 0.3vw + 0.95rem, 1.1rem);
-    line-height: 1.7;
+    font-size: 1.1875rem;
     margin-block: 0.85rem 0;
     max-width: 40rem;
     text-wrap: pretty;
 }
 
-.rr-actions {
-    align-items: center;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-top: clamp(1.25rem, 2vw, 1.75rem);
-}
-
-/* Minimized-CTA vocabulary (Knowledge's differentiation from business's
-   bold state-driven urgency and events's poster FOMO): a single quiet
-   text link is the default action style, not a filled button. */
 .rr-button {
     align-items: center;
-    border-radius: 0.45rem;
-    color: var(--rr-accent);
+    border-radius: 0.5rem;
     display: inline-flex;
-    font-size: 0.92rem;
-    font-weight: 600;
-    gap: 0.4rem;
-    padding: 0.4rem 0;
+    font-weight: 700;
+    justify-content: center;
+    min-block-size: 3rem;
+    padding: 0.4rem 1.25rem;
+    text-align: center;
+    text-decoration: none;
+}
+
+.rr-button-filled {
+    background: var(--rr-button);
+    color: var(--rr-on-button);
+}
+
+.rr-button-filled:hover {
     text-decoration: underline;
     text-underline-offset: 0.25rem;
 }
 
-.rr-button:hover,
-.rr-button:focus-visible {
-    color: var(--rr-ink);
-}
-
-.rr-button-filled {
-    background: var(--rr-ink);
-    border-radius: 0.5rem;
-    color: var(--rr-paper);
-    min-block-size: 2.75rem;
-    padding: 0 1rem;
-    text-decoration: none;
-}
-
-.rr-button-filled:hover,
-.rr-button-filled:focus-visible {
-    background: var(--rr-accent);
-    color: var(--rr-paper);
-}
-
-/* ----------------------------------------------------------------- navbar */
+/* ------------------------------------------------------------------- header */
 
 .rr-navbar {
-    background: color-mix(in srgb, var(--rr-paper) 92%, transparent);
-    backdrop-filter: blur(10px);
-    border-bottom: 1px solid var(--rr-line-soft);
-    position: sticky;
-    top: 0;
+    position: relative;
     z-index: 30;
 }
 
 .rr-navbar-inner {
     align-items: center;
     display: flex;
-    gap: 1.5rem;
-    justify-content: space-between;
+    gap: 0.75rem 1.75rem;
     margin-inline: auto;
-    max-width: 74rem;
-    padding: 0.85rem clamp(1.5rem, 4vw, 3rem);
+    max-width: var(--rr-width);
+    min-block-size: 5rem;
+    padding: 0.75rem var(--rr-gutter);
 }
 
 .rr-navbar-brand {
     align-items: center;
     color: var(--rr-ink);
     display: inline-flex;
-    gap: 0.5rem;
+    margin-inline-end: auto;
     min-block-size: 2.75rem;
+    min-width: 0;
     text-decoration: none;
 }
 
 .rr-navbar-wordmark {
-    font-family: var(--theme-heading-font, 'Source Serif 4', Georgia, serif);
-    font-size: 1.05rem;
-    font-weight: 700;
+    font-family: var(--rr-heading-face);
+    font-size: 1.5625rem;
+    font-weight: 600;
+    line-height: 1.1;
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .rr-navbar-links {
     align-items: center;
     display: flex;
-    gap: 0.3rem;
+    flex-wrap: wrap;
+    gap: 0 1.75rem;
     list-style: none;
     margin: 0;
     padding: 0;
@@ -329,43 +324,1454 @@
 
 .rr-shell .rr-navbar-links a {
     align-items: center;
-    border-radius: 0.4rem;
-    color: var(--rr-muted);
-    font-size: 0.88rem;
-    font-weight: 550;
+    color: var(--rr-ink);
     display: inline-flex;
+    font-size: 1.0625rem;
+    font-weight: 600;
     min-block-size: 2.75rem;
-    padding: 0.45rem 0.7rem;
     text-decoration: none;
 }
 
 .rr-shell .rr-navbar-links a:hover,
-.rr-shell .rr-navbar-links a:focus-visible {
-    background: var(--rr-panel-raised);
-    box-shadow:
-        0 0 0 3px var(--rr-paper),
-        0 0 0 6px var(--rr-accent);
-    color: var(--rr-ink);
-    outline: none;
+.rr-shell .rr-navbar-links a[aria-current='page'] {
+    text-decoration: underline;
+    text-decoration-color: var(--rr-lamp);
+    text-decoration-thickness: 0.125rem;
+    text-underline-offset: 0.45rem;
 }
 
-/* ------------------------------------------------------------- doc layout */
+.rr-shell .rr-navbar-links a:focus-visible {
+    box-shadow:
+        0 0 0 3px var(--rr-paper),
+        0 0 0 6px var(--rr-accent-text);
+    outline: 2px solid transparent;
+}
 
-/* Widget-owned layouts retain this class for manually composed surfaces. */
-.rr-doc-layout {
+.rr-navbar .capell-mobile-nav__toggle {
+    background: transparent;
+    border: 1px solid var(--rr-line);
+    border-radius: 0.5rem;
+    box-shadow: none;
+    color: var(--rr-ink);
+    min-block-size: 2.75rem;
+}
+
+/* Foundation paints the open button in its own colours, on which this header's ink cannot be read. */
+.rr-navbar .capell-mobile-nav[open] .capell-mobile-nav__toggle {
+    background: var(--rr-panel);
+    border-color: var(--rr-line);
+    color: var(--rr-ink);
+}
+
+.rr-navbar .capell-mobile-nav__toggle span {
+    font-size: 1rem;
+}
+
+.rr-navbar .capell-mobile-nav__panel {
+    background: var(--rr-paper);
+    border: 1px solid var(--rr-line-soft);
+    color: var(--rr-ink);
+}
+
+.rr-navbar .capell-mobile-nav__panel :is(a, summary) {
+    color: var(--rr-ink);
+    font-size: 1.125rem;
+    min-block-size: 2.75rem;
+}
+
+.rr-navbar .capell-mobile-nav__panel a.capell-mobile-nav__cta {
+    background: var(--rr-button);
+    border-color: transparent;
+    color: var(--rr-on-button);
+}
+
+@media (max-width: 1023px) {
+    .rr-shell .capell-desktop-nav {
+        display: none !important;
+    }
+
+    .rr-shell .capell-mobile-nav {
+        display: block;
+        margin-inline-start: 0;
+    }
+
+    .rr-navbar-inner {
+        gap: 0.625rem;
+        min-block-size: 4.25rem;
+    }
+
+    .rr-navbar .rr-button {
+        font-size: 1rem;
+        min-block-size: 2.75rem;
+        padding-inline: 0.7rem;
+    }
+}
+
+@media (max-width: 479px) {
+    .rr-navbar-wordmark {
+        font-size: 1.1875rem;
+    }
+
+    .rr-navbar .rr-button {
+        font-size: 0.9375rem;
+        line-height: 1.2;
+    }
+}
+
+/* ------------------------------------------------------------- the opening */
+
+.rr-opening .rr-section-inner {
+    padding-block: clamp(0.75rem, 1.5vw, 1.25rem) clamp(1.5rem, 2.6vw, 2.25rem);
+}
+
+.rr-search-hero {
     display: grid;
+    /* Without this the column grows to the code sample's width and overflows a phone. */
+    grid-template-columns: minmax(0, 1fr);
     gap: clamp(1.5rem, 3vw, 2.5rem);
 }
 
-/* The canonical demo uses two real Layout Builder containers. Compose those
-   siblings into the advertised docs frame only when the scoped sidebar is
-   present; ordinary Knowledge pages remain a single reading column. */
+.rr-search-hero-main {
+    display: grid;
+    gap: 1.25rem 2.5rem;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.rr-search-hero:not(.rr-search-hero-compact) :is(h1, h2) {
+    font-size: calc(clamp(2.3rem, 3.75vw, 3.375rem) * var(--rr-heading-scale));
+    line-height: 1.08;
+    max-width: 14em;
+}
+
+@media (min-width: 64rem) {
+    .rr-search-hero-main:has(> .rr-search-box) {
+        align-items: center;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 27rem);
+    }
+
+    .rr-search-hero-main > :is(.rr-quick-links-title, .rr-quick-links) {
+        grid-column: 1 / -1;
+    }
+
+    .rr-search-hero-compact .rr-search-hero-main:has(> .rr-search-box) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .rr-search-hero-split,
+    .rr-search-hero-tree {
+        align-items: start;
+        grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    }
+
+    .rr-search-hero-tree {
+        grid-template-columns: minmax(12rem, 0.5fr) minmax(0, 1.4fr);
+    }
+
+    .rr-search-hero-tree.rr-search-hero-split {
+        grid-template-columns:
+            minmax(12rem, 0.5fr) minmax(0, 1.2fr)
+            minmax(0, 0.9fr);
+    }
+
+    :is(.rr-search-hero-split, .rr-search-hero-tree)
+        .rr-search-hero-main:has(> .rr-search-box) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 63.99rem) {
+    .rr-hero-tree {
+        order: 2;
+    }
+}
+
+.rr-search-box {
+    align-items: stretch;
+    border-block-end: 2px solid var(--rr-ink);
+    display: flex;
+    min-block-size: 3.5rem;
+}
+
+.rr-search-box input[type='search'] {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    color: var(--rr-ink);
+    flex: 1 1 10rem;
+    font-size: 1.25rem;
+    min-width: 0;
+    outline: none;
+    padding-inline: 0.25rem;
+}
+
+.rr-search-box input[type='search']::placeholder {
+    color: var(--rr-muted);
+    opacity: 1;
+}
+
+.rr-search-box:focus-within {
+    border-radius: 0.25rem;
+    box-shadow:
+        0 0 0 3px var(--rr-paper),
+        0 0 0 6px var(--rr-accent-text);
+}
+
+.rr-search-submit {
+    background: transparent;
+    border: 0;
+    color: var(--rr-ink);
+    cursor: pointer;
+    flex: none;
+    font-weight: 700;
+    min-block-size: 2.75rem;
+    min-inline-size: 2.75rem;
+    padding-inline: 0.5rem;
+}
+
+.rr-search-submit:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25rem;
+}
+
+/* The small opening: only the search box and links, on the pale band. */
+.rr-search-strip {
+    background: var(--rr-mist);
+}
+
+.rr-search-strip .rr-section-inner {
+    padding-block: clamp(1.75rem, 3vw, 2.5rem);
+}
+
+.rr-search-strip .rr-search-box {
+    max-width: 40rem;
+}
+
+.rr-quick-links-title {
+    font-weight: 700;
+    margin: 0;
+}
+
+.rr-quick-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.75rem;
+}
+
+.rr-quick-link {
+    align-items: center;
+    color: var(--rr-ink);
+    display: inline-flex;
+    gap: 0.5rem;
+    max-width: 100%;
+    min-block-size: 2.75rem;
+    text-decoration: none;
+}
+
+.rr-quick-link > span:last-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    text-decoration: underline;
+    text-underline-offset: 0.25rem;
+}
+
+.rr-quick-link:hover > span:last-child {
+    text-decoration-thickness: 0.125rem;
+}
+
+.rr-quick-link-tag {
+    color: var(--rr-muted);
+    flex-shrink: 0;
+    font-size: 1rem;
+}
+
+.rr-hero-artefact {
+    background: var(--rr-panel);
+    border-radius: 0.5rem;
+    margin: 0;
+    overflow: hidden;
+}
+
+.rr-hero-artefact-label {
+    border-block-end: 1px solid var(--rr-line-soft);
+    color: var(--rr-muted);
+    font-size: 1rem;
+    padding: 0.6rem 1rem;
+}
+
+.rr-hero-artefact-code {
+    color: var(--rr-ink);
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    margin: 0;
+    overflow-wrap: anywhere;
+    overflow-x: auto;
+    padding: 1rem;
+    white-space: pre-wrap;
+}
+
+/* ------------------------------------------------------ tall picture links */
+
+.rr-doors-title {
+    margin-inline: auto;
+    max-width: var(--rr-width);
+    padding: clamp(1.5rem, 3vw, 2.5rem) var(--rr-gutter);
+}
+
+.rr-doors-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.rr-door {
+    display: grid;
+    isolation: isolate;
+    min-block-size: 18.5rem;
+    min-width: 0;
+    overflow: hidden;
+    position: relative;
+}
+
+.rr-door > img {
+    block-size: 100%;
+    inline-size: 100%;
+    inset: 0;
+    object-fit: cover;
+    object-position: 50% 30%;
+    position: absolute;
+    z-index: -2;
+}
+
+@media (min-width: 48rem) {
+    .rr-door > img {
+        object-position: 50% 50%;
+    }
+}
+
+.rr-door-focus-start > img,
+[dir='rtl'] .rr-door-focus-end > img {
+    object-position: 20% 50%;
+}
+
+.rr-door-focus-end > img,
+[dir='rtl'] .rr-door-focus-start > img {
+    object-position: 80% 50%;
+}
+
+/* The words stand on their own shade, which grows with them, so they are
+   readable on any picture and however many there are. */
+.rr-door-words {
+    --rr-shade: color-mix(in srgb, #0a1426 92%, transparent);
+    align-self: end;
+    background: linear-gradient(
+        transparent,
+        color-mix(in srgb, #0a1426 78%, transparent) 4.75rem,
+        var(--rr-shade)
+    );
+    min-width: 0;
+    padding: 5rem var(--rr-gutter) 1rem;
+}
+
+.rr-door-plain {
+    background: var(--rr-panel);
+    min-block-size: 0;
+}
+
+.rr-door-plain:nth-child(even) {
+    background: var(--rr-night);
+}
+
+.rr-door-plain .rr-door-words {
+    background: none;
+    padding-block-start: 2rem;
+}
+
+.rr-shell .rr-door-heading {
+    font-size: calc(
+        clamp(1.875rem, 2.6vw, 2.3125rem) * var(--rr-heading-scale)
+    );
+}
+
+.rr-door-links {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    list-style: none;
+    margin: 0.35rem 0 0;
+    padding: 0;
+}
+
+.rr-door-links li {
+    min-width: 0;
+}
+
+.rr-door-links a {
+    align-items: center;
+    color: #ffffff;
+    display: inline-flex;
+    max-inline-size: 100%;
+    min-block-size: 2.75rem;
+    overflow-wrap: anywhere;
+    text-decoration: underline;
+    text-decoration-thickness: 0.0625rem;
+    text-underline-offset: 0.25rem;
+}
+
+.rr-door-links a:hover {
+    color: var(--rr-lamp);
+    text-decoration-thickness: 0.125rem;
+}
+
+@media (min-width: 48rem) {
+    .rr-doors-row {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    }
+
+    .rr-doors[data-doors='3'] .rr-doors-row {
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .rr-doors[data-doors='4'] .rr-doors-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .rr-door {
+        min-block-size: clamp(28rem, 45vw, 41rem);
+    }
+
+    .rr-doors[data-doors='4'] .rr-door {
+        min-block-size: 24rem;
+    }
+
+    .rr-door-plain,
+    .rr-doors[data-doors='4'] .rr-door-plain {
+        min-block-size: 18rem;
+    }
+
+    .rr-door-words {
+        padding: 7rem clamp(1.25rem, 2.2vw, 2rem) clamp(1.25rem, 2.4vw, 2.1rem);
+    }
+
+    .rr-door:first-child .rr-door-words {
+        padding-inline-start: var(--rr-gutter);
+    }
+}
+
+@media (min-width: 64rem) {
+    .rr-doors[data-doors='3'] .rr-doors-row {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+    }
+}
+
+@media (min-width: 80rem) {
+    .rr-doors[data-doors='4'] .rr-doors-row {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .rr-doors[data-doors='4'] .rr-door:not(.rr-door-plain) {
+        min-block-size: 36rem;
+    }
+}
+
+/* ---------------------------------------------------- notes and phone band */
+
+.rr-notes {
+    display: grid;
+    gap: 1rem;
+    max-width: 38rem;
+}
+
+.rr-notes-section .rr-section-inner {
+    padding-block: clamp(1.75rem, 3.5vw, 3rem);
+}
+
+.rr-admonition {
+    background: color-mix(
+        in srgb,
+        var(--rr-tone, var(--rr-note)) 9%,
+        var(--rr-paper)
+    );
+    border-inline-start: 0.25rem solid var(--rr-tone, var(--rr-note));
+    display: grid;
+    gap: 0.25rem;
+    padding: 1rem 1.25rem;
+}
+
+.rr-admonition p {
+    margin: 0;
+}
+
+.rr-admonition-tip {
+    --rr-tone: var(--rr-tip);
+}
+
+.rr-admonition-warning {
+    --rr-tone: var(--rr-warning);
+}
+
+.rr-admonition-danger {
+    --rr-tone: var(--rr-danger);
+}
+
+.rr-admonition-label {
+    color: var(--rr-ink);
+    font-weight: 700;
+}
+
+.rr-admonition-inline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.6rem;
+    padding: 0.6rem 1rem;
+}
+
+.rr-shell.rr-phone {
+    background: var(--rr-band);
+    color: var(--rr-on-band);
+}
+
+.rr-phone .rr-section-inner {
+    align-items: center;
+    display: grid;
+    gap: 1.1rem clamp(2rem, 5.5vw, 5rem);
+    padding-block: clamp(2.25rem, 3.5vw, 3.125rem);
+}
+
+.rr-shell .rr-phone-number,
+.rr-shell .rr-phone h2,
+.rr-shell.rr-phone h2 {
+    color: var(--rr-on-band);
+}
+
+.rr-shell .rr-phone-number {
+    display: inline-block;
+    font-family: var(--rr-heading-face);
+    font-size: clamp(2.375rem, 4.5vw, 4rem);
+    font-weight: 600;
+    font-variant-numeric: lining-nums;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+    text-decoration: none;
+}
+
+.rr-shell a.rr-phone-number:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 0.125rem;
+    text-underline-offset: 0.5rem;
+}
+
+.rr-shell.rr-phone h2 {
+    font-size: calc(clamp(1.625rem, 2.25vw, 2rem) * var(--rr-heading-scale));
+}
+
+.rr-phone p {
+    margin: 0.5rem 0 0;
+}
+
+.rr-shell.rr-phone a:focus-visible {
+    box-shadow:
+        0 0 0 3px var(--rr-band),
+        0 0 0 6px var(--rr-on-band);
+}
+
+@media (min-width: 48rem) {
+    .rr-phone .rr-section-inner:has(> :nth-child(2)) {
+        grid-template-columns: auto minmax(0, 1fr);
+    }
+}
+
+/* ---------------------------------------------------- shared page sections
+
+   Foundation draws these for every theme. An owner adds them in the visual
+   editor; a background picture there gives each its larger shape here:
+   a quote beside its picture, steps over a photograph, words in a white box on
+   a photograph. Without a picture each is a plain band. */
+
+body:has(.rr-shell)
+    :is(
+        .capell-modern-testimonials,
+        .capell-modern-process-steps,
+        .capell-modern-faq-section,
+        .capell-widget-default
+    ) {
+    color: var(--rr-ink);
+    font-size: 1.125rem;
+    line-height: 1.55;
+    margin-block: 0;
+}
+
+body:has(.rr-shell)
+    :is(
+        .capell-modern-testimonials,
+        .capell-modern-process-steps,
+        .capell-modern-faq-section,
+        .capell-widget-default
+    )
+    > div {
+    max-width: none;
+    padding-inline: 0;
+}
+
+body:has(.rr-shell)
+    :is(
+        .capell-modern-testimonials,
+        .capell-modern-process-steps,
+        .capell-modern-faq-section
+    )
+    section {
+    margin-inline: auto;
+    max-width: var(--rr-width);
+    padding: var(--rr-space) var(--rr-gutter);
+}
+
+body:has(.rr-shell)
+    :is(
+        .capell-modern-testimonials,
+        .capell-modern-process-steps,
+        .capell-modern-faq-section
+    )
+    :is(h2, h3, p, blockquote, summary, :has(> .capell-item-text)) {
+    color: inherit;
+}
+
+/* A background colour that the owner chose for a shared section is the paper of
+   that section. Its words are black or white, whichever is easier to read. */
+body:has(.rr-shell)
+    .widget[style*='--widget-background-color']:not(
+        [style*='color: transparent']
+    ) {
+    --rr-own: var(--widget-background-color);
+}
+body:has(.rr-shell) .widget.bg-black {
+    --rr-own: var(--color-black);
+}
+body:has(.rr-shell) .widget.bg-dark-gray {
+    --rr-own: var(--color-dark-gray);
+}
+body:has(.rr-shell) .widget.bg-danger {
+    --rr-own: var(--color-danger);
+}
+body:has(.rr-shell) .widget.bg-info {
+    --rr-own: var(--color-info);
+}
+body:has(.rr-shell) .widget.bg-light-gray {
+    --rr-own: var(--color-light-gray);
+}
+body:has(.rr-shell) .widget.bg-primary {
+    --rr-own: var(--color-primary);
+}
+body:has(.rr-shell) .widget.bg-secondary {
+    --rr-own: var(--color-secondary);
+}
+body:has(.rr-shell) .widget.bg-success {
+    --rr-own: var(--color-success);
+}
+body:has(.rr-shell) .widget.bg-warning {
+    --rr-own: var(--color-warning);
+}
+body:has(.rr-shell) .widget.bg-white {
+    --rr-own: var(--color-white);
+}
+body:has(.rr-shell)
+    :is(
+        .capell-modern-testimonials,
+        .capell-modern-process-steps,
+        .capell-modern-faq-section,
+        .capell-widget-default
+    ) {
+    --rr-white: clamp(0, (0.179 - y) * 9999, 1);
+    --rr-own-ink: color(
+        from var(--rr-own) xyz-d65 calc(0.9505 * var(--rr-white))
+            var(--rr-white) calc(1.089 * var(--rr-white))
+    );
+    --rr-paper: var(--rr-own, inherit);
+    --rr-night: var(--rr-own, inherit);
+    --rr-mist: var(--rr-own, inherit);
+    --rr-ink: var(--rr-own-ink, inherit);
+    --rr-accent-text: var(--rr-own-ink, inherit);
+    --rr-lamp: var(--rr-own-ink, inherit);
+    --rr-line: var(--rr-own-ink, inherit);
+    color: var(--rr-ink);
+}
+
+/* A customer's words. */
+body:has(.rr-shell) .capell-modern-testimonials {
+    background-color: var(--rr-paper);
+}
+
+body:has(.rr-shell)
+    .capell-modern-testimonials
+    section
+    > div:first-child:has(> h2) {
+    margin: 0 0 2rem;
+    max-width: 44rem;
+    text-align: start;
+}
+
+body:has(.rr-shell) .capell-modern-testimonials .snap-start {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    min-inline-size: 100%;
+    padding: 0;
+}
+
+@media (min-width: 48rem) {
+    body:has(.rr-shell) .capell-modern-testimonials .snap-start {
+        min-inline-size: 0;
+    }
+
+    body:has(.rr-shell) .capell-modern-testimonials .snap-start:only-child {
+        grid-column: 1 / -1;
+    }
+}
+
+body:has(.rr-shell) .capell-modern-testimonials .snap-x,
+body:has(.rr-shell) .capell-modern-process-steps .snap-x {
+    flex-wrap: wrap;
+    gap: 2rem clamp(1.5rem, 2.5vw, 2.25rem);
+    padding-block-end: 0;
+}
+
+body:has(.rr-shell) .capell-modern-testimonials .text-5xl {
+    display: none;
+}
+
+body:has(.rr-shell) .capell-modern-testimonials blockquote {
+    margin: 0 0 1.25rem;
+}
+
+body:has(.rr-shell)
+    .capell-modern-testimonials
+    blockquote
+    :has(> .capell-item-text) {
+    font-family: var(--rr-heading-face);
+    font-size: clamp(1.625rem, 2.9vw, 2.625rem);
+    font-style: normal;
+    font-weight: 600;
+    letter-spacing: -0.012em;
+    line-height: 1.2;
+    text-wrap: pretty;
+}
+
+body:has(.rr-shell)
+    .capell-modern-testimonials
+    .snap-start:not(:only-child)
+    blockquote
+    :has(> .capell-item-text) {
+    font-size: clamp(1.375rem, 1.9vw, 1.75rem);
+}
+
+body:has(.rr-shell) .capell-modern-testimonials blockquote + div {
+    border: 0;
+    padding: 0;
+}
+
+body:has(.rr-shell) .capell-modern-testimonials blockquote + div p {
+    font-size: 1.125rem;
+}
+
+body:has(.rr-shell)
+    .capell-modern-testimonials[style*='--widget-background-image'] {
+    background-image: none;
+    display: grid;
+}
+
+body:has(.rr-shell)
+    .capell-modern-testimonials[style*='--widget-background-image']::after {
+    background: var(--widget-background-image) center / cover;
+    content: '';
+    min-block-size: 18.75rem;
+}
+
+@media (min-width: 64rem) {
+    body:has(.rr-shell)
+        .capell-modern-testimonials[style*='--widget-background-image'] {
+        align-items: center;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    body:has(.rr-shell)
+        .capell-modern-testimonials[style*='--widget-background-image']::after {
+        block-size: 100%;
+        min-block-size: 38.75rem;
+    }
+
+    body:has(.rr-shell)
+        .capell-modern-testimonials[style*='--widget-background-image']
+        .snap-x {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* Numbered steps: an evening band, or over a photograph. */
+body:has(.rr-shell) .capell-modern-process-steps {
+    background-color: var(--rr-night);
+    background-position: 50% 100%;
+    color: var(--rr-own-ink, #ffffff);
+    isolation: isolate;
+    position: relative;
+}
+
+body:has(.rr-shell)
+    .capell-modern-process-steps
+    section
+    > div:first-child:has(> :is(h2, .capell-widget-intro)) {
+    margin: 0 0 2.5rem;
+    max-width: 44rem;
+    text-align: start;
+}
+
+body:has(.rr-shell) .capell-modern-process-steps h2 {
+    font-family: var(--rr-heading-face);
+    font-size: calc(clamp(2.375rem, 4.1vw, 3.625rem) * var(--rr-heading-scale));
+    font-weight: 600;
+    letter-spacing: -0.012em;
+    line-height: 1.08;
+    max-width: 12em;
+    text-wrap: balance;
+}
+
+body:has(.rr-shell) .capell-modern-process-steps section > div:last-child {
+    margin-inline: 0;
+    max-width: none;
+}
+
+body:has(.rr-shell) .capell-modern-process-steps .space-y-8 {
+    display: grid;
+    gap: 1.5rem 2rem;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 48rem) {
+    body:has(.rr-shell) .capell-modern-process-steps .space-y-8 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    body:has(.rr-shell)
+        .capell-modern-process-steps
+        .space-y-8:has(> :nth-child(3):last-child) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 64rem) {
+    body:has(.rr-shell)
+        .capell-modern-process-steps
+        .space-y-8:has(> :nth-child(4)) {
+        grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    }
+}
+
+body:has(.rr-shell) .capell-modern-process-steps .space-y-8 > * {
+    margin-block: 0;
+}
+
+body:has(.rr-shell) .capell-modern-process-steps .capell-step-line,
+body:has(.rr-shell) .capell-modern-process-steps .absolute.-top-1 {
+    display: none;
+}
+
+body:has(.rr-shell) .capell-modern-process-steps .snap-start {
+    background: transparent;
+    border: 0;
+    display: grid;
+    gap: 0 1rem;
+    grid-template-columns: 4.75rem minmax(0, 1fr);
+    min-inline-size: 100%;
+    padding: 0;
+    text-align: start;
+}
+
+body:has(.rr-shell) .capell-modern-process-steps .snap-start > div:first-child {
+    block-size: auto;
+    grid-row: 1 / span 2;
+    inline-size: auto;
+    margin: 0;
+}
+
+body:has(.rr-shell)
+    .capell-modern-process-steps
+    :is(.snap-start, .flex.gap-6)
+    .rounded-full {
+    background: none;
+    block-size: auto;
+    border: 0;
+    box-shadow: none;
+    color: var(--rr-lamp);
+    inline-size: auto;
+    justify-content: flex-start;
+}
+
+body:has(.rr-shell) .capell-modern-process-steps .flex.gap-6 > .rounded-full {
+    inline-size: 4.75rem;
+}
+
+body:has(.rr-shell) .capell-modern-process-steps .rounded-full span {
+    font-family: var(--rr-heading-face);
+    font-size: clamp(1.5rem, 2.1vw, 1.875rem);
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+body:has(.rr-shell) .capell-modern-process-steps h3 {
+    font-family: inherit;
+    font-size: 1.1875rem;
+    font-weight: 700;
+    letter-spacing: 0;
+    line-height: 1.4;
+}
+
+body:has(.rr-shell) .capell-modern-process-steps :has(> .capell-item-text) {
+    font-size: 1.1875rem;
+    grid-column: 2;
+    line-height: 1.45;
+}
+
+@media (min-width: 48rem) {
+    body:has(.rr-shell) .capell-modern-process-steps .flex.gap-6 {
+        display: block;
+    }
+
+    body:has(.rr-shell)
+        .capell-modern-process-steps
+        .flex.gap-6
+        > .rounded-full {
+        inline-size: auto;
+    }
+
+    body:has(.rr-shell) .capell-modern-process-steps .snap-start {
+        align-content: start;
+        grid-template-columns: minmax(0, 1fr);
+        min-inline-size: 0;
+    }
+
+    body:has(.rr-shell)
+        .capell-modern-process-steps
+        .snap-start
+        > div:first-child {
+        grid-row: auto;
+        margin-block-end: 0.35rem;
+    }
+
+    body:has(.rr-shell)
+        .capell-modern-process-steps
+        .snap-start
+        :has(> .capell-item-text) {
+        grid-column: auto;
+    }
+}
+
+body:has(.rr-shell)
+    .capell-modern-process-steps[style*='--widget-background-image']::before {
+    background: linear-gradient(
+        color-mix(in srgb, var(--rr-night) 84%, transparent) 0,
+        color-mix(in srgb, var(--rr-night) 80%, transparent) calc(100% - 25rem),
+        transparent calc(100% - 13rem)
+    );
+    content: '';
+    inset: 0;
+    position: absolute;
+    z-index: -1;
+}
+
+body:has(.rr-shell)
+    .capell-modern-process-steps[style*='--widget-background-image']
+    section {
+    padding-block-end: 25rem;
+}
+
+@media (max-width: 47.99rem) {
+    body:has(.rr-shell)
+        .capell-modern-process-steps[style*='--widget-background-image']
+        section {
+        padding-block-end: 18rem;
+    }
+
+    body:has(.rr-shell)
+        .capell-modern-process-steps[style*='--widget-background-image']::before {
+        background: linear-gradient(
+            color-mix(in srgb, var(--rr-night) 90%, transparent) 0,
+            color-mix(in srgb, var(--rr-night) 86%, transparent)
+                calc(100% - 18rem),
+            transparent calc(100% - 9rem)
+        );
+    }
+}
+
+/* What people ask: the heading beside ruled rows that open. */
+body:has(.rr-shell) .capell-modern-faq-section {
+    background-color: var(--rr-mist);
+}
+
+body:has(.rr-shell) .capell-modern-faq-section section {
+    display: grid;
+    gap: 1.25rem clamp(2rem, 5.5vw, 5rem);
+}
+
+body:has(.rr-shell)
+    .capell-modern-faq-section
+    section
+    > div:first-child:has(> :is(h2, .capell-widget-intro)) {
+    margin: 0;
+    max-width: none;
+    text-align: start;
+}
+
+body:has(.rr-shell) .capell-modern-faq-section h2,
+body:has(.rr-shell) .capell-modern-testimonials h2 {
+    font-family: var(--rr-heading-face);
+    font-size: calc(clamp(2.125rem, 3.4vw, 3rem) * var(--rr-heading-scale));
+    font-weight: 600;
+    letter-spacing: -0.012em;
+    line-height: 1.08;
+    text-wrap: balance;
+}
+
+body:has(.rr-shell) .capell-modern-faq-section section > div:not(:first-child) {
+    margin: 0;
+    max-width: none;
+}
+
+body:has(.rr-shell) .capell-modern-faq-section .faq-container > * {
+    margin: 0;
+}
+
+body:has(.rr-shell) .capell-modern-faq-section .faq-item {
+    background: transparent;
+    border: 0;
+    border-block-end: 1px solid var(--rr-line);
+    border-radius: 0;
+}
+
+body:has(.rr-shell) .capell-modern-faq-section summary {
+    font-size: clamp(1.1875rem, 1.6vw, 1.4375rem);
+    font-weight: 500;
+    gap: 1rem;
+    line-height: 1.35;
+    min-block-size: 3.5rem;
+    padding: 0.9rem 0;
+}
+
+body:has(.rr-shell) .capell-modern-faq-section summary > span:first-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+body:has(.rr-shell) .capell-modern-faq-section summary > span:last-child {
+    color: var(--rr-accent-text);
+    font-size: 1.75rem;
+    line-height: 1;
+}
+
+body:has(.rr-shell) .capell-modern-faq-section .faq-item > div {
+    border: 0;
+    color: var(--rr-ink);
+    max-width: 44rem;
+    padding: 0 0 1.4rem;
+}
+
+body:has(.rr-shell) .capell-modern-faq-section .faq-category-tab {
+    font-size: 1rem;
+    min-block-size: 2.75rem;
+}
+
+@media (min-width: 64rem) {
+    body:has(.rr-shell)
+        .capell-modern-faq-section
+        section:has(> div:first-child > h2) {
+        grid-template-columns: minmax(0, 23.75rem) minmax(0, 1fr);
+    }
+
+    body:has(.rr-shell)
+        .capell-modern-faq-section
+        section:has(> div:first-child > h2)
+        > div:not(:first-child) {
+        grid-column: 2;
+    }
+}
+
+/* Words with a picture behind them stand in a box of paper on it. */
+body:has(.rr-shell) .capell-widget-default > div {
+    margin-inline: auto;
+    max-width: var(--rr-width);
+    padding: clamp(2.5rem, 5vw, 4.5rem) var(--rr-gutter);
+}
+
+body:has(.rr-shell) .capell-widget-default h2 {
+    font-family: var(--rr-heading-face);
+    font-weight: 600;
+    letter-spacing: -0.012em;
+    line-height: 1.1;
+}
+
+body:has(.rr-shell)
+    .capell-widget-default
+    :is(.widget-content, .widget-content :is(p, li, h2, h3, strong)) {
+    color: var(--rr-ink);
+}
+
+body:has(.rr-shell) .capell-widget-default[style*='--widget-background-image'] {
+    background-color: var(--rr-paper);
+    background-position: top;
+    background-size: 100% 17.5rem;
+    padding-block-start: 17.5rem;
+}
+
+@media (min-width: 48rem) {
+    body:has(.rr-shell)
+        .capell-widget-default[style*='--widget-background-image'] {
+        align-items: center;
+        background-position: center;
+        background-size: cover;
+        display: grid;
+        min-block-size: 40rem;
+        padding-block-start: 0;
+    }
+
+    body:has(.rr-shell)
+        .capell-widget-default[style*='--widget-background-image']
+        > div {
+        display: flex;
+        inline-size: 100%;
+        justify-content: flex-end;
+        padding-block: 4rem;
+    }
+
+    body:has(.rr-shell)
+        .capell-widget-default[style*='--widget-background-image']
+        > div
+        > div {
+        background: var(--rr-paper);
+        flex: 0 1 29.5rem;
+        margin-block: 0;
+        padding: 2.75rem;
+    }
+}
+
+/* ------------------------------------------------- the page's own words */
+
+.rr-article-head .rr-section-inner {
+    padding-block: clamp(2rem, 4.5vw, 4rem) clamp(1rem, 2vw, 1.75rem);
+}
+
+.rr-article-head h1 {
+    max-width: 17em;
+}
+
+.rr-checked {
+    color: var(--rr-muted);
+    margin: 1rem 0 0;
+}
+
+.rr-article-head .rr-quick-links {
+    margin-block-start: 1rem;
+}
+
+/* The text follows its title, or the list of its headings, closely. */
+body:has(.rr-shell) .capell-page-content {
+    margin-block: 0;
+}
+
+body:has(.rr-shell)
+    .capell-layout-main
+    > *
+    > *
+    > :has(> .layout-widget > :is(.rr-article-head, .rr-toc-section))
+    + *
+    .capell-page-content
+    > div {
+    padding-block-start: clamp(1rem, 2vw, 1.75rem);
+}
+
+body:has(.rr-shell) .capell-page-content {
+    margin-block: 0;
+}
+
+body:has(.rr-shell) .capell-page-content > div,
+body:has(.rr-shell) .capell-page-content.capell-standard-page {
+    margin-inline: auto;
+    max-width: var(--rr-width);
+    padding: clamp(2rem, 4.5vw, 4rem) var(--rr-gutter);
+}
+
+body:has(.rr-shell) .capell-page-content .capell-standard-page-content {
+    color: var(--rr-ink);
+    font-size: 1.125rem;
+    line-height: 1.65;
+    margin-inline: 0;
+    max-width: 38rem;
+    padding: 0;
+}
+
+body:has(.rr-shell) .capell-page-content + .rr-toc-section .rr-section-inner {
+    padding-block-start: 0;
+}
+
+body:has(.rr-shell)
+    .capell-standard-page-content
+    :is(h1, h2, h3, strong, li, dt, dd) {
+    color: var(--rr-ink);
+}
+
+body:has(.rr-shell) .capell-standard-page-content > h1 {
+    margin-block-end: 1rem;
+}
+
+body:has(.rr-shell) .capell-standard-page-content h2 {
+    font-size: calc(clamp(1.5rem, 2.2vw, 1.9375rem) * var(--rr-heading-scale));
+    margin-block: 2.5rem 0.75rem;
+    scroll-margin-block-start: 1.5rem;
+}
+
+body:has(.rr-shell) .capell-standard-page-content h3 {
+    margin-block: 1.75rem 0.5rem;
+}
+
+body:has(.rr-shell)
+    .capell-standard-page-content
+    :is(p, ul, ol, dl, table, pre) {
+    margin-block: 0 1.1rem;
+}
+
+body:has(.rr-shell) .capell-standard-page-content :is(ul, ol) {
+    padding-inline-start: 1.4rem;
+}
+
+body:has(.rr-shell) .capell-standard-page-content ul {
+    list-style: disc;
+}
+
+body:has(.rr-shell) .capell-standard-page-content ol {
+    list-style: decimal;
+}
+
+body:has(.rr-shell) .capell-standard-page-content li {
+    margin-block: 0.35rem;
+}
+
+body:has(.rr-shell) .capell-standard-page-content li::marker {
+    color: var(--rr-accent-text);
+    font-weight: 700;
+}
+
+body:has(.rr-shell) .capell-standard-page-content dt {
+    font-weight: 700;
+    margin-block-start: 1rem;
+}
+
+body:has(.rr-shell) .capell-standard-page-content dd {
+    margin: 0;
+}
+
+body:has(.rr-shell) .capell-widget-default .widget-content a,
+body:has(.rr-shell) .capell-standard-page-content a:not([class]) {
+    color: var(--rr-accent-text);
+    text-decoration: underline;
+    text-underline-offset: 0.2rem;
+}
+
+body:has(.rr-shell) .capell-standard-page-content a:not([class]):hover {
+    text-decoration-thickness: 0.125rem;
+}
+
+/* Only the page's own picture is cut to a wide shape. A picture inside the text
+   keeps the one it has. */
+/* The picture of the page itself opens the text, as wide as the text is. */
+body:has(.rr-shell)
+    .capell-standard-page-content
+    > img.object-cover:first-child {
+    block-size: auto;
+    border-radius: 0.5rem;
+    float: none !important;
+    inline-size: 100% !important;
+    margin: 0 0 1.75rem !important;
+    max-inline-size: 100% !important;
+    position: static !important;
+}
+
+/* On a contact page the words stand beside the picture. Below it they left half of a wide window empty. */
+@media (min-width: 64rem) {
+    body:has(.rr-shell .theme-contact-split)
+        .capell-standard-page-content:has(> img.object-cover:first-child) {
+        display: flow-root;
+        max-width: none;
+        padding-inline-start: 50%;
+    }
+
+    /* The picture stands in the free half and takes no room from the words, however long they are. */
+    body:has(.rr-shell .theme-contact-split)
+        .capell-standard-page-content
+        > img.object-cover:first-child {
+        float: inline-start !important;
+        inline-size: calc(100% - 3.5rem) !important;
+        margin: 0 !important;
+        margin-inline-start: -100% !important;
+        max-inline-size: none !important;
+    }
+
+    body:has(.rr-shell .theme-contact-split)
+        .capell-standard-page-content
+        > img.object-cover:first-child
+        + * {
+        margin-block-start: 0;
+    }
+}
+
+body:has(.rr-shell) .capell-standard-page-content :is(figure, p) img {
+    block-size: auto;
+    max-width: 100%;
+}
+
+body:has(.rr-shell) .capell-standard-page-content figure {
+    margin: 1.75rem 0;
+}
+
+body:has(.rr-shell) .capell-standard-page-content figcaption {
+    color: var(--rr-muted);
+    font-size: 1rem;
+    margin-block-start: 0.5rem;
+}
+
+body:has(.rr-shell) .capell-standard-page-content pre,
+.rr-code-block {
+    background: var(--rr-mist);
+    border: 0;
+    border-radius: 0.5rem;
+    color: var(--rr-ink);
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+    font-size: 1rem;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    overflow-x: auto;
+    padding: 1.1rem 1.25rem;
+    white-space: pre-wrap;
+}
+
+body:has(.rr-shell) .capell-standard-page-content :not(pre) > code {
+    background: var(--rr-mist);
+    border-radius: 0.25rem;
+    color: var(--rr-ink);
+    font-size: 0.9em;
+    font-weight: 400;
+    overflow-wrap: anywhere;
+    padding: 0.1em 0.35em;
+}
+
+body:has(.rr-shell) .capell-standard-page-content :not(pre) > code::before,
+body:has(.rr-shell) .capell-standard-page-content :not(pre) > code::after {
+    content: none;
+}
+
+body:has(.rr-shell) .capell-standard-page-content table {
+    border-collapse: collapse;
+    inline-size: 100%;
+}
+
+body:has(.rr-shell) .capell-standard-page-content :is(th, td) {
+    border-block-end: 1px solid var(--rr-line-soft);
+    color: var(--rr-ink);
+    overflow-wrap: anywhere;
+    padding: 0.7rem 1rem 0.7rem 0;
+    text-align: start;
+    vertical-align: top;
+}
+
+html[dir='rtl'] body:has(.rr-shell) .capell-standard-page-content :is(th, td) {
+    padding: 0.7rem 0 0.7rem 1rem;
+}
+
+body:has(.rr-shell) .capell-standard-page-content blockquote {
+    border-inline-start: 0.25rem solid var(--rr-lamp);
+    color: var(--rr-ink);
+    font-family: var(--rr-heading-face);
+    font-size: 1.375rem;
+    font-style: normal;
+    line-height: 1.4;
+    margin: 1.75rem 0;
+    padding-inline-start: 1.25rem;
+}
+
+/* Previous and next page. */
+.rr-shell .neighbor-links {
+    border-block-start: 1px solid var(--rr-line);
+    display: grid;
+    gap: 0.5rem 2rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-block-start: 3rem;
+    padding-block-start: 1rem;
+}
+
+.rr-shell .neighbor-links > * {
+    border: 0;
+}
+
+body:has(.rr-shell) .neighbor-link {
+    align-items: center;
+    color: var(--rr-ink);
+    display: flex;
+    margin: 0;
+    max-width: none;
+    min-block-size: 3.5rem;
+    min-width: 0;
+    padding: 0.5rem 0;
+}
+
+body:has(.rr-shell) .neighbor-link-next {
+    grid-column: 2;
+    justify-content: flex-end;
+    text-align: end;
+}
+
+body:has(.rr-shell) .neighbor-link img,
+body:has(.rr-shell) .neighbor-link .text-sm {
+    display: none;
+}
+
+body:has(.rr-shell) .neighbor-link .text-xs {
+    color: var(--rr-muted);
+    font-size: 1rem;
+    font-weight: 400;
+    text-transform: none;
+}
+
+body:has(.rr-shell) .neighbor-link .text-base {
+    -webkit-line-clamp: none;
+    display: block;
+    font-size: 1.125rem;
+    font-weight: 700;
+    overflow: visible;
+    overflow-wrap: anywhere;
+}
+
+body:has(.rr-shell) .neighbor-link svg {
+    block-size: 1.5rem;
+    color: var(--rr-accent-text);
+    flex: none;
+    inline-size: 1.5rem;
+    opacity: 1;
+}
+
+html[dir='rtl'] body:has(.rr-shell) .neighbor-link svg {
+    transform: scaleX(-1);
+}
+
+/* --------------------------------------------- a guide beside the page menu
+
+   Two containers of the Layout Builder: the guide, and the menu of pages. Only
+   a page that has the menu gets the columns. */
+
+#layout-container-742fc4e1f2db537f {
+    padding: 1.5rem var(--rr-gutter) 2.5rem;
+}
+
 @media (min-width: 960px) {
     .capell-layout-main > .grow:has(> #layout-container-742fc4e1f2db537f) {
         display: grid;
-        grid-template-columns: 16rem minmax(0, 1fr);
+        grid-template-columns: minmax(15rem, 19rem) minmax(0, 1fr);
+        grid-template-rows: auto auto 1fr;
         margin-inline: auto;
-        max-width: 74rem;
+        max-width: var(--rr-width);
         width: 100%;
     }
 
@@ -377,58 +1783,113 @@
         min-width: 0;
     }
 
-    .capell-layout-main
-        > .grow:has(> #layout-container-742fc4e1f2db537f)
-        > #layout-container-742fc4e1f2db537f {
-        border-inline-end: 1px solid
-            color-mix(
-                in srgb,
-                var(--theme-foreground, oklch(20.65% 0.0129 67.44)) 8%,
-                transparent
-            );
+    /* The page tree stands beside the text, and the links to the pages before
+       and after it below the text. Both come from one section, so its wrappers
+       step aside for the grid. */
+    #layout-container-742fc4e1f2db537f,
+    #layout-container-742fc4e1f2db537f > :has(> .layout-widget > .rr-tree-nav),
+    #layout-container-742fc4e1f2db537f
+        > *
+        > .layout-widget:has(> .rr-tree-nav) {
+        display: contents;
+    }
+
+    #layout-container-742fc4e1f2db537f > *,
+    #layout-container-742fc4e1f2db537f .rr-tree-nav {
         grid-column: 1;
-        grid-row: 1;
         min-width: 0;
-        padding: clamp(2.75rem, 6vw, 5rem) 1.5rem;
+        padding-inline-start: var(--rr-gutter);
+    }
+
+    #layout-container-742fc4e1f2db537f .rr-tree-nav {
+        align-self: start;
+        grid-row: 1 / span 3;
+        margin-block: clamp(2rem, 4.5vw, 4rem) 2.5rem;
+        max-block-size: calc(100vh - 3rem);
+        overflow-y: auto;
+        position: sticky;
+        top: 1.5rem;
+    }
+
+    #layout-container-742fc4e1f2db537f .rr-way {
+        grid-column: 2;
+        grid-row: 2;
+        margin-block: 0 var(--rr-space);
+        margin-inline: var(--rr-gutter);
     }
 }
 
-@media (min-width: 960px) {
-    .rr-doc-layout {
-        align-items: start;
-        grid-template-columns: 16rem minmax(0, 1fr);
-    }
+.rr-way {
+    display: grid;
+    gap: 0.75rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    margin-block: 0.5rem 2.5rem;
+    max-width: 38rem;
 }
 
-@media (min-width: 1280px) {
-    .rr-doc-layout {
-        grid-template-columns: 16rem minmax(0, 1fr) 14rem;
-    }
+.rr-shell .rr-way-link {
+    border-block-start: 2px solid var(--rr-line);
+    color: var(--rr-ink);
+    display: grid;
+    gap: 0.15rem;
+    padding-block: 0.85rem;
+    text-decoration: none;
 }
 
-/* ------------------------------------------------------------ doc-tree */
+.rr-way-next {
+    justify-items: end;
+    text-align: end;
+}
+
+.rr-way-side {
+    color: var(--rr-muted);
+    font-size: 1rem;
+}
+
+.rr-way-title {
+    font-family: var(--rr-heading-face);
+    font-size: 1.25rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    line-height: 1.25;
+    text-decoration: underline;
+    text-decoration-color: var(--rr-accent-text);
+    text-decoration-thickness: 0.09em;
+    text-underline-offset: 0.2em;
+}
+
+.rr-way-link:hover .rr-way-title {
+    text-decoration-thickness: 0.16em;
+}
+
+.rr-toc-heading {
+    color: var(--rr-ink);
+    font-size: 1.125rem;
+    font-weight: 700;
+    margin: 0 0 0.35rem;
+}
 
 .rr-tree {
     display: grid;
-    font-size: 0.9rem;
-    gap: 0.1rem;
-    position: sticky;
-    top: 5rem;
+    font-size: 1.0625rem;
+    gap: 0;
 }
 
 .rr-tree-node {
-    border-radius: 0.35rem;
+    border-block-end: 1px solid var(--rr-line-soft);
 }
 
 .rr-tree-node > summary {
     align-items: center;
-    color: var(--rr-muted);
+    color: var(--rr-ink);
     cursor: pointer;
     display: flex;
-    gap: 0.4rem;
+    font-weight: 600;
+    gap: 0.5rem;
     list-style: none;
     min-block-size: 2.75rem;
-    padding: 0.35rem 0.5rem;
+    overflow-wrap: anywhere;
+    padding: 0.35rem 0;
 }
 
 .rr-tree-node > summary::-webkit-details-marker {
@@ -436,822 +1897,794 @@
 }
 
 .rr-tree-node > summary::before {
-    content: '▸';
+    color: var(--rr-accent-text);
+    content: '\25B8';
     display: inline-block;
-    font-size: 0.7rem;
-    transition: transform 0.15s var(--rr-ease);
 }
 
-.rr-tree-node[open] > summary::before {
-    transform: rotate(90deg);
+[dir='rtl'] .rr-tree-node > summary::before {
+    content: '\25C2';
 }
 
-.rr-tree-node > summary:hover,
-.rr-tree-node > summary:focus-visible {
-    background: var(--rr-panel-raised);
-    color: var(--rr-ink);
+.rr-tree-node[open] > summary::before,
+[dir='rtl'] .rr-tree-node[open] > summary::before {
+    content: '\25BE';
 }
 
 .rr-tree-leaf {
     align-items: center;
-    color: var(--rr-muted);
+    color: var(--rr-ink);
     display: flex;
-    font-size: 0.9rem;
     min-block-size: 2.75rem;
-    padding: 0.35rem 0.5rem 0.35rem 1.4rem;
+    overflow-wrap: anywhere;
+    padding: 0.35rem 0;
     text-decoration: none;
 }
 
-.rr-tree-leaf:hover,
-.rr-tree-leaf:focus-visible {
-    background: var(--rr-panel-raised);
-    color: var(--rr-ink);
+.rr-tree-node > summary:hover,
+.rr-tree-leaf:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25rem;
 }
 
 .rr-tree-leaf[aria-current='page'] {
-    background: var(--rr-accent-soft);
-    color: var(--rr-accent);
-    font-weight: 600;
+    color: var(--rr-accent-text);
+    font-weight: 700;
 }
 
 .rr-tree-children {
     display: grid;
-    gap: 0.1rem;
-    margin-inline-start: 0.8rem;
+    margin-inline-start: 1.4rem;
+    padding-block-end: 0.5rem;
 }
 
-/* --------------------------------------------------------------- article */
+/* -------------------------------------------------------- on this page */
 
-.rr-article {
-    max-width: 42rem;
+.rr-toc-section .rr-section-inner {
+    padding-block: 1.5rem;
 }
-
-.rr-article-body {
-    color: var(--rr-ink);
-    font-size: 1.02rem;
-    line-height: 1.75;
-}
-
-/* --theme-heading-font: `source-serif` swaps the running-body face to a
-   serif reading register for long-form docs while headings stay on the
-   theme heading token; the `sans` literal keeps the default body face. */
-@container rr-tokens style(--theme-heading-font: source-serif) {
-    .rr-article-body {
-        font-family: 'Source Serif 4', Georgia, serif;
-    }
-}
-
-/* -------------------------------------------------------- scroll-spy toc */
 
 .rr-toc {
+    background: var(--rr-mist);
+    border-radius: 0.5rem;
     display: grid;
-    font-size: 0.85rem;
-    gap: 0.35rem;
-    position: sticky;
-    top: 5rem;
-}
-
-.rr-toc-heading {
-    color: var(--rr-faint);
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    margin: 0 0 0.4rem;
-    text-transform: uppercase;
+    max-width: 38rem;
+    padding: 1rem 1.25rem;
 }
 
 .rr-toc a {
     align-items: center;
-    border-inline-start: 2px solid transparent;
-    color: var(--rr-muted);
+    color: var(--rr-accent-text);
     display: flex;
     min-block-size: 2.75rem;
-    padding-block: 0.15rem;
-    padding-inline-start: 0.6rem;
-    text-decoration: none;
-}
-
-.rr-toc a:hover,
-.rr-toc a:focus-visible {
-    color: var(--rr-ink);
+    overflow-wrap: anywhere;
+    text-decoration: underline;
+    text-underline-offset: 0.2rem;
 }
 
 .rr-toc a[aria-current='true'] {
-    border-inline-start-color: var(--rr-accent);
-    color: var(--rr-accent);
-    font-weight: 600;
-}
-
-/* CSS-scroll-driven visual underline layer, added only when the browser
-   supports it (see scroll-spy.js's data-scroll-spy-css-driven contract);
-   aria-current from the JS module is the source of truth for a11y either
-   way, so browsers without this feature still get a fully working
-   indicator. */
-[data-scroll-spy-css-driven] a[aria-current='true'] {
-    animation: rr-toc-pulse 900ms var(--rr-ease) 1;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    [data-scroll-spy-css-driven] a[aria-current='true'] {
-        animation: none;
-    }
-}
-
-@keyframes rr-toc-pulse {
-    from {
-        background: var(--rr-accent-soft);
-    }
-
-    to {
-        background: transparent;
-    }
-}
-
-/* --------------------------------------------------------- search hero */
-
-.rr-search-hero {
-    display: grid;
-    /* Without this the column grows to the code sample's width and overflows a phone. */
-    grid-template-columns: minmax(0, 1fr);
-    gap: clamp(1.5rem, 3vw, 2.25rem);
-}
-
-.rr-search-hero:not(.rr-search-hero-compact) :is(h1, h2) {
-    font-size: clamp(2.1rem, 4vw, 3.4rem);
-    line-height: 1.08;
-}
-
-.rr-search-hero-main {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: clamp(1.5rem, 3vw, 2.25rem);
-}
-
-.rr-hero-artefact {
-    background: var(--rr-field);
-    border: 1px solid var(--rr-line);
-    border-radius: 0.65rem;
-    margin: 0;
-    overflow: hidden;
-}
-
-.rr-hero-artefact-label {
-    border-bottom: 1px solid var(--rr-line);
-    color: var(--rr-muted);
-    font-size: 0.8rem;
-    padding: 0.6rem 1rem;
-}
-
-.rr-hero-artefact-code {
-    color: var(--rr-ink);
-    font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
-    font-size: 0.85rem;
-    line-height: 1.6;
-    margin: 0;
-    overflow-x: auto;
-    padding: 1rem;
-}
-
-.rr-hero-tree {
-    order: 2;
-}
-
-@media (min-width: 64rem) {
-    .rr-search-hero-split {
-        align-items: center;
-        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-    }
-
-    .rr-search-hero-tree {
-        align-items: start;
-        grid-template-columns: minmax(12rem, 0.5fr) minmax(0, 1.4fr);
-    }
-
-    .rr-search-hero-tree.rr-search-hero-split {
-        grid-template-columns: minmax(12rem, 0.5fr) minmax(0, 1.2fr) minmax(
-                0,
-                0.9fr
-            );
-    }
-
-    .rr-hero-tree {
-        order: 0;
-    }
-}
-
-.rr-search-box {
-    align-items: center;
-    background: var(--rr-field);
-    border: 1px solid var(--rr-line);
-    border-radius: 0.65rem;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.65rem;
-    padding: 0.85rem 1.1rem;
-}
-
-.rr-search-box input[type='search'] {
-    background: transparent;
-    border: none;
-    color: var(--rr-ink);
-    flex: 1 1 10rem;
-    font-size: 1rem;
-    min-width: 0;
-    outline: none;
-}
-
-.rr-search-box:focus-within {
-    box-shadow:
-        0 0 0 3px var(--rr-paper),
-        0 0 0 6px var(--rr-accent);
-}
-
-.rr-search-box input[type='search']::placeholder {
-    color: var(--rr-faint);
-}
-
-.rr-search-submit {
-    border: 0;
-    cursor: pointer;
-    flex: none;
-    min-height: 2.75rem;
-}
-
-.rr-search-unavailable {
-    background: var(--rr-field);
-    border: 1px solid var(--rr-line);
-    border-radius: 0.65rem;
-    display: grid;
-    gap: 0.35rem;
-    padding: 1rem 1.1rem;
-}
-
-.rr-search-unavailable p {
-    color: var(--rr-muted);
-}
-
-.rr-search-unavailable .rr-search-unavailable-heading {
     color: var(--rr-ink);
     font-weight: 700;
 }
 
-.rr-quick-links {
-    display: grid;
-    gap: 0.5rem;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-}
-
-.rr-quick-link {
-    align-items: baseline;
-    background: var(--rr-panel);
+.rr-toc-inline {
+    background: none;
     border: 1px solid var(--rr-line);
-    border-radius: 0.5rem;
-    color: var(--rr-ink);
-    display: flex;
-    gap: 0.5rem;
-    min-block-size: 2.75rem;
-    padding: 0.65rem 0.85rem;
-    text-decoration: none;
+    column-gap: 2rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    max-width: none;
 }
 
-.rr-quick-link:hover,
-.rr-quick-link:focus-visible {
-    background: var(--rr-panel-raised);
-    border-color: var(--rr-accent-line);
+.rr-toc-inline .rr-toc-heading {
+    grid-column: 1 / -1;
 }
 
-.rr-quick-link-tag {
-    color: var(--rr-faint);
-    font-size: 0.72rem;
-    text-transform: uppercase;
-    white-space: nowrap;
-    flex-shrink: 0;
-}
+/* ------------------------------------------------------------- what changed */
 
-.rr-quick-link > span:last-child {
-    min-width: 0;
-    overflow-wrap: anywhere;
-}
-
-/* ------------------------------------------------------------- changelog */
-
-.rr-changelog {
+.rr-changelog,
+.rr-changelog-timeline {
     display: grid;
-    gap: 0;
+    margin-block-start: clamp(1.25rem, 2.5vw, 2rem);
 }
 
 .rr-changelog-row {
-    border-bottom: 1px solid var(--rr-line-soft);
+    border-block-end: 1px solid var(--rr-line);
     display: grid;
-    gap: 0.5rem 1.5rem;
-    padding-block: clamp(1.1rem, 2vw, 1.5rem);
+    gap: 0.2rem 2rem;
+    padding-block: 0.8rem;
+}
+
+.rr-changelog-row p {
+    margin: 0.35rem 0 0;
+    max-width: 38rem;
+}
+
+.rr-changelog-row h3 {
+    font-family: inherit;
+    font-weight: 700;
+    letter-spacing: 0;
+}
+
+.rr-changelog-row h3 a {
+    align-items: center;
+    color: inherit;
+    display: inline-flex;
+    min-block-size: 2.75rem;
+    text-decoration: underline;
+    text-underline-offset: 0.2rem;
+}
+
+.rr-changelog-version {
+    color: var(--rr-muted);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
 }
 
 @media (min-width: 768px) {
     .rr-changelog-row {
-        grid-template-columns: 8rem minmax(0, 1fr);
+        grid-template-columns: 11rem minmax(0, 1fr);
+        padding-block: 1.25rem;
     }
 }
 
-.rr-changelog-version {
-    color: var(--rr-faint);
-    font-variant-numeric: tabular-nums;
-    font-weight: 600;
-    white-space: nowrap;
-}
-
 .rr-changelog-flag {
-    border-radius: 999px;
+    border-radius: 0.25rem;
     display: inline-block;
-    font-size: 0.7rem;
+    font-size: 0.9375rem;
     font-weight: 700;
-    letter-spacing: 0.03em;
-    padding: 0.15rem 0.55rem;
-    text-transform: uppercase;
-    width: fit-content;
+    margin-block-end: 0.35rem;
+    padding: 0.1rem 0.5rem;
 }
 
 .rr-changelog-flag-breaking {
-    background: color-mix(in srgb, var(--rr-danger) 16%, transparent);
-    color: color-mix(in srgb, var(--rr-danger) 50%, var(--rr-ink));
+    background: color-mix(in srgb, var(--rr-danger) 16%, var(--rr-paper));
+    color: color-mix(in srgb, var(--rr-danger) 55%, var(--rr-ink));
 }
 
 .rr-changelog-flag-minor {
-    background: color-mix(in srgb, var(--rr-note) 14%, transparent);
+    background: color-mix(in srgb, var(--rr-note) 14%, var(--rr-paper));
     color: color-mix(in srgb, var(--rr-note) 50%, var(--rr-ink));
 }
 
 .rr-changelog-flag-patch {
-    background: var(--rr-panel-raised);
-    color: var(--rr-faint);
+    background: color-mix(in srgb, var(--rr-ink) 9%, var(--rr-paper));
+    color: var(--rr-ink);
 }
 
-/* `timeline` variant: a left rule with dots instead of a flat row list. */
 .rr-changelog-timeline {
     border-inline-start: 2px solid var(--rr-line);
-    display: grid;
-    gap: clamp(1.1rem, 2vw, 1.5rem);
+    gap: 1.75rem;
     margin-inline-start: 0.4rem;
-    padding-inline-start: 1.25rem;
+    padding-inline-start: 1.5rem;
 }
 
 .rr-changelog-timeline .rr-changelog-row {
-    border-bottom: none;
-    padding-block: 0;
+    border: 0;
+    padding: 0;
     position: relative;
 }
 
 .rr-changelog-timeline .rr-changelog-row::before {
-    background: var(--rr-accent);
+    background: var(--rr-accent-text);
+    block-size: 0.75rem;
     border-radius: 999px;
     content: '';
-    height: 0.55rem;
-    inset-inline-start: -1.53rem;
+    inline-size: 0.75rem;
+    inset-block-start: 0.5rem;
+    inset-inline-start: -1.95rem;
     position: absolute;
-    top: 0.3rem;
-    width: 0.55rem;
 }
 
-/* -------------------------------------------------------------- api table */
+/* ---------------------------------------------------------- parameter table */
 
 .rr-api-table {
-    border: 1px solid var(--rr-line);
-    border-radius: 0.6rem;
-    overflow: hidden;
-    width: 100%;
+    inline-size: 100%;
+    margin-block-start: 1.25rem;
 }
 
 .rr-api-table table {
     border-collapse: collapse;
+    inline-size: 100%;
     table-layout: fixed;
-    width: 100%;
 }
 
-.rr-api-table th,
-.rr-api-table td {
+.rr-api-table :is(th, td) {
+    border-block-end: 1px solid var(--rr-line-soft);
     overflow-wrap: anywhere;
-    padding: 0.65rem clamp(0.3rem, 1vw, 0.85rem);
+    padding-block: 0.8rem;
+    padding-inline: 0 1rem;
     text-align: start;
     vertical-align: top;
 }
 
 .rr-api-table thead th {
-    background: var(--rr-panel);
-    color: var(--rr-faint);
-    font-size: 0.74rem;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    border-block-end-color: var(--rr-line);
+    font-weight: 700;
 }
 
-.rr-api-table tbody tr {
-    border-top: 1px solid var(--rr-line-soft);
+.rr-api-table :is(th, td):first-child {
+    inline-size: 26%;
+}
+
+.rr-api-table :is(th, td):nth-child(2) {
+    inline-size: 24%;
 }
 
 .rr-api-param-name {
-    font-family: ui-monospace, 'JetBrains Mono', monospace;
-    font-size: 0.88rem;
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+    font-size: 1rem;
 }
 
 .rr-type-badge {
-    background: var(--rr-panel-raised);
-    border-radius: 0.35rem;
-    color: var(--rr-muted);
-    font-family: ui-monospace, 'JetBrains Mono', monospace;
-    font-size: 0.74rem;
-    padding: 0.1rem 0.4rem;
+    background: var(--rr-mist);
+    border-radius: 0.25rem;
+    color: var(--rr-ink);
+    font-size: 0.9375rem;
+    padding: 0.1rem 0.45rem;
 }
 
 .rr-type-badge-required {
-    background: color-mix(in srgb, var(--rr-danger) 14%, transparent);
-    color: color-mix(in srgb, var(--rr-danger) 50%, var(--rr-ink));
+    background: color-mix(in srgb, var(--rr-danger) 14%, var(--rr-paper));
+    color: color-mix(in srgb, var(--rr-danger) 55%, var(--rr-ink));
 }
 
-/* `cards` variant: table-to-cards primitive pattern for narrow layouts. */
+@media (max-width: 47.99rem) {
+    .rr-api-table thead {
+        block-size: 1px;
+        clip-path: inset(50%);
+        overflow: hidden;
+        position: absolute;
+    }
+
+    .rr-api-table :is(table, tbody, tr, td) {
+        display: block;
+        inline-size: auto;
+    }
+
+    .rr-api-table tr {
+        border-block-end: 1px solid var(--rr-line-soft);
+        padding-block: 0.8rem;
+    }
+
+    .rr-api-table td,
+    .rr-api-table :is(th, td):first-child,
+    .rr-api-table :is(th, td):nth-child(2) {
+        border: 0;
+        inline-size: auto;
+        padding-block: 0.15rem;
+    }
+}
+
 .rr-api-cards {
     display: grid;
-    gap: 0.75rem;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    margin-block-start: 1.25rem;
 }
 
 .rr-api-card {
-    background: var(--rr-panel);
     border: 1px solid var(--rr-line);
     border-radius: 0.5rem;
-    padding: 0.85rem 1rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    padding: 1rem 1.25rem;
 }
 
-/* Copy-to-clipboard button (Clipboard API, ~0-2KB JS per §0.4). */
+.rr-api-card p {
+    margin: 0.5rem 0 0;
+}
+
 .rr-copy-block {
+    margin-block-start: 1.5rem;
+    max-width: 48rem;
     position: relative;
+}
+
+.rr-copy-block .rr-code-block {
+    margin: 0;
+    padding-block-start: 3.5rem;
 }
 
 .rr-copy-button {
     align-items: center;
-    background: var(--rr-panel);
+    background: var(--rr-paper);
     border: 1px solid var(--rr-line);
-    border-radius: 0.35rem;
-    color: var(--rr-muted);
+    border-radius: 0.375rem;
+    color: var(--rr-ink);
     cursor: pointer;
     display: inline-flex;
-    font-size: 0.72rem;
-    gap: 0.3rem;
+    font-size: 1rem;
     inset-block-start: 0.5rem;
     inset-inline-end: 0.5rem;
-    padding: 0.25rem 0.5rem;
+    min-block-size: 2.75rem;
+    padding: 0.25rem 0.85rem;
     position: absolute;
 }
 
-.rr-copy-button:hover,
-.rr-copy-button:focus-visible {
-    background: var(--rr-panel-raised);
-    color: var(--rr-ink);
-}
-
 .rr-copy-button[data-copy-state='copied'] {
-    color: var(--rr-tip);
+    border-color: var(--rr-tip);
+    box-shadow: inset 0 0 0 1px var(--rr-tip);
 }
 
-.rr-code-block {
-    background: var(--rr-panel);
-    border: 1px solid var(--rr-line);
-    border-radius: 0.5rem;
-    font-family: ui-monospace, 'JetBrains Mono', monospace;
-    font-size: 0.85rem;
-    overflow-x: auto;
-    padding: 1rem 3rem 1rem 1rem;
-    overflow-wrap: anywhere;
-    white-space: pre-wrap;
-}
-
-/* --------------------------------------------------------------- admonition */
-
-.rr-admonition {
-    border-inline-start: 3px solid var(--rr-note);
-    border-radius: 0.4rem;
-    display: grid;
-    gap: 0.35rem;
-    padding: 0.85rem 1.1rem;
-}
-
-.rr-admonition-note {
-    background: color-mix(in srgb, var(--rr-note) 8%, var(--rr-panel));
-    border-inline-start-color: var(--rr-note);
-}
-
-.rr-admonition-tip {
-    background: color-mix(in srgb, var(--rr-tip) 8%, var(--rr-panel));
-    border-inline-start-color: var(--rr-tip);
-}
-
-.rr-admonition-warning {
-    background: color-mix(in srgb, var(--rr-warning) 10%, var(--rr-panel));
-    border-inline-start-color: var(--rr-warning);
-}
-
-.rr-admonition-danger {
-    background: color-mix(in srgb, var(--rr-danger) 10%, var(--rr-panel));
-    border-inline-start-color: var(--rr-danger);
-}
-
-.rr-admonition-label {
-    align-items: center;
-    color: var(--rr-ink);
-    display: flex;
-    font-size: 0.82rem;
-    font-weight: 700;
-    gap: 0.4rem;
-    text-transform: uppercase;
-}
-
-/* `inline` variant: compact single-line admonition instead of the block
-   layout, for dense reference tables. */
-.rr-admonition-inline {
-    align-items: baseline;
-    display: flex;
-    gap: 0.5rem;
-    padding: 0.5rem 0.75rem;
-}
-
-/* ------------------------------------------------------------ feedback */
+/* ---------------------------------------------------------------- feedback */
 
 .rr-feedback {
-    align-items: center;
-    display: flex;
-    flex-wrap: wrap;
+    border-block-start: 1px solid var(--rr-line);
+    display: grid;
     gap: 1rem;
-    justify-content: space-between;
+    max-width: 38rem;
+    padding-block-start: 1.5rem;
 }
 
-.rr-feedback-choices {
-    display: flex;
-    gap: 0.5rem;
+.rr-feedback-section .rr-section-inner {
+    padding-block: 1.5rem 3rem;
 }
 
 .rr-feedback-form {
     display: grid;
-    gap: 0.85rem;
+    gap: 1rem;
     justify-items: start;
 }
 
+.rr-feedback-choices {
+    display: flex;
+    gap: 0.75rem;
+}
+
 .rr-feedback-choice {
-    background: var(--rr-panel);
+    background: transparent;
     border: 1px solid var(--rr-line);
-    border-radius: 0.4rem;
-    color: var(--rr-muted);
-    cursor: pointer;
-    font-size: 0.85rem;
-    min-height: 2.75rem;
-    padding: 0.45rem 0.85rem;
-}
-
-.rr-feedback-choice:hover,
-.rr-feedback-choice:focus-visible {
-    background: var(--rr-panel-raised);
+    border-radius: 0.5rem;
     color: var(--rr-ink);
+    cursor: pointer;
+    font-weight: 700;
+    min-block-size: 3rem;
+    min-inline-size: 5rem;
+    padding: 0.45rem 1.25rem;
 }
 
-/* `survey` variant: adds optional reason controls to the live form. */
+.rr-feedback-choice:hover {
+    background: var(--rr-mist);
+}
+
 .rr-feedback-reasons {
     border: 0;
     margin: 0;
+    min-width: 0;
     padding: 0;
 }
 
 .rr-feedback-reasons legend {
-    color: var(--rr-muted);
-    font-size: 0.82rem;
-    margin-bottom: 0.45rem;
+    margin-block-end: 0.25rem;
 }
 
 .rr-feedback-reason-options {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem;
+    gap: 0 1.5rem;
 }
 
 .rr-feedback-reason {
     align-items: center;
-    background: var(--rr-panel);
-    border: 1px solid var(--rr-line-soft);
-    border-radius: 999px;
-    color: var(--rr-faint);
+    color: var(--rr-ink);
     cursor: pointer;
     display: inline-flex;
-    font-size: 0.78rem;
-    gap: 0.35rem;
-    min-height: 2.75rem;
-    padding: 0.25rem 0.65rem;
-}
-
-.rr-feedback-reason:has(input:checked) {
-    border-color: var(--rr-accent-line);
-    color: var(--rr-ink);
+    gap: 0.5rem;
+    min-block-size: 2.75rem;
 }
 
 .rr-feedback-reason input {
-    accent-color: var(--rr-accent);
+    accent-color: var(--rr-accent-text);
+    block-size: 1.15rem;
+    inline-size: 1.15rem;
 }
 
-.rr-feedback-unavailable {
+/* ------------------------------------------------- Foundation's other sections */
+
+body:has(.rr-shell) .theme-content-listing {
+    background: var(--rr-mist);
+    border: 0;
+}
+
+body:has(.rr-shell) .theme-content-listing > div {
+    max-width: var(--rr-width);
+    padding: clamp(2rem, 4.5vw, 4rem) var(--rr-gutter);
+}
+
+body:has(.rr-shell) .theme-content-listing [data-theme-section-heading],
+body:has(.rr-shell) .theme-content-listing a.group .font-semibold {
+    color: var(--rr-ink);
+    font-family: var(--rr-heading-face);
+}
+
+body:has(.rr-shell) .theme-content-listing [data-theme-section-summary] {
     color: var(--rr-muted);
-    max-width: 40rem;
+    font-size: 1.125rem;
 }
 
-/* ------------------------------------------------------------------- grid */
-
-.rr-grid {
-    container-name: rr-card-grid;
-    container-type: inline-size;
-    display: grid;
-    gap: 1rem;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-}
-
-.rr-card {
-    background: var(--rr-panel);
-    border: 1px solid var(--rr-line);
-    border-radius: max(var(--theme-radius, 0.5rem), 0.5rem);
-    display: grid;
-    gap: 0.6rem;
-    padding: clamp(1.1rem, 4cqi, 1.6rem);
-}
-
-.rr-card:has(a:hover),
-.rr-card:has(a:focus-visible) {
-    border-color: var(--rr-accent-line);
-}
-
-.rr-card p {
+/* The grid, the rows and the safe masonry do not mark their summary. */
+body:has(.rr-shell) .theme-content-listing > div > :first-child > p {
     color: var(--rr-muted);
-    line-height: 1.6;
-    margin: 0;
 }
 
-/* ------------------------------------------------------------------ footer */
+body:has(.rr-shell) .theme-content-listing a.group {
+    background: var(--rr-paper);
+    border: 0;
+    border-radius: 0;
+}
 
-.rr-footer {
-    background: var(--rr-panel);
+body:has(.rr-shell) .theme-content-listing a.group .font-semibold {
+    font-size: 1.375rem;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+body:has(.rr-shell)
+    .theme-content-listing
+    a.group
+    .text-base:not(.font-semibold),
+body:has(.rr-shell) .theme-content-listing a.group .text-xs {
+    color: var(--rr-muted);
+    font-size: 1.0625rem;
+}
+
+body:has(.rr-shell) .theme-content-listing a.group:hover .font-semibold {
+    text-decoration: underline;
+    text-underline-offset: 0.25rem;
+}
+
+body:has(.rr-shell) .theme-content-listing nav :is(a, span) {
+    font-size: 1rem;
+}
+
+body:has(.rr-shell) .theme-contact-split {
+    background: var(--rr-paper);
+}
+
+body:has(.rr-shell) .theme-contact-split > div > div > p {
+    color: var(--rr-muted);
+}
+
+body:has(.rr-shell) .theme-contact-split :is(input, select, textarea) {
+    font-size: 1.0625rem;
+    min-block-size: 3rem;
+}
+
+body:has(.rr-shell) .theme-contact-split > div {
+    max-width: var(--rr-width);
+    padding: clamp(1.5rem, 3vw, 2.5rem) var(--rr-gutter) var(--rr-space);
+}
+
+/* The form carries its own box, name and description; the section has said
+   the last two already. */
+body:has(.rr-shell)
+    .theme-contact-split
+    .capell-form-element
+    > :is(div, section) {
+    background: none;
+    border: 0;
+    box-shadow: none;
+    color: var(--rr-ink);
+    padding: 0;
+}
+
+body:has(.rr-shell)
+    .theme-contact-split
+    .capell-form-element
+    :is(label, legend) {
+    color: var(--rr-ink);
+    font-size: 1.0625rem;
+}
+
+body:has(.rr-shell)
+    .theme-contact-split
+    .capell-form-element
+    :is(input, select, textarea) {
+    background-color: var(--rr-paper);
+    border-color: var(--rr-line);
+    color: var(--rr-ink);
+}
+
+body:has(.rr-shell) .theme-contact-split .capell-form__title {
+    font-size: 1.375rem;
+}
+
+body:has(.rr-shell) .theme-contact-split .capell-form__description {
+    color: var(--rr-muted);
+    font-size: 1.0625rem;
+}
+
+body:has(.rr-shell) .theme-contact-split textarea {
+    min-block-size: 9rem;
+}
+
+body:has(.rr-shell)
+    .theme-contact-split
+    :is(button[type='submit'], .capell-form-element__fallback a) {
+    align-items: center;
+    background: var(--rr-button);
+    border-radius: 0.5rem;
+    color: var(--rr-on-button);
+    display: inline-flex;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    min-block-size: 3rem;
+    padding: 0.4rem 1.5rem;
+    text-decoration: none;
+}
+
+body:has(.rr-shell) .theme-contact-split aside > :is(address, div) {
+    background: var(--rr-mist);
+    border: 0;
+    border-radius: 0.5rem;
+    color: var(--rr-ink);
+    font-size: 1.125rem;
+}
+
+body:has(.rr-shell) .theme-contact-split__fact {
+    color: var(--rr-ink);
+    margin-block-end: 0.5rem;
+}
+
+body:has(.rr-shell)
+    .theme-contact-split
+    :is(a, button, input, select, textarea):focus-visible,
+body:has(.rr-shell) .capell-layout-main :is(a, button, summary):focus-visible {
+    border-radius: 0.25rem;
+    box-shadow:
+        0 0 0 3px var(--rr-paper),
+        0 0 0 6px var(--rr-accent-text);
+    outline: 2px solid transparent;
+}
+
+/* ---------------------------------------------- Foundation's own sections */
+
+body:has(.rr-shell) .fs {
+    --foundation-band-accent-bg: var(--rr-mist);
+    --foundation-band-accent-fg: var(--rr-ink);
+    background-color: var(--rr-paper);
+    color: var(--rr-ink);
+}
+
+body:has(.rr-shell) .fs:is(.fs-join, .fs-pale) {
+    background-color: var(--rr-mist);
+}
+
+body:has(.rr-shell) .fs :is(h1, h2, h3, .fs-title, .fs-heading) {
+    color: inherit;
+    font-weight: 600;
+}
+
+body:has(.rr-shell) .fs .fs-wrap {
+    max-width: var(--rr-width);
+    padding-inline: var(--rr-gutter);
+}
+
+body:has(.rr-shell) .fs .fs-button {
+    background: var(--rr-button);
+    border-color: transparent;
+    border-radius: 0.5rem;
+    color: var(--rr-on-button);
+    font-family: inherit;
+    min-block-size: 3rem;
+}
+
+body:has(.rr-shell) .fs .fs-button--line {
+    background: transparent;
+    border-color: currentColor;
+    color: var(--rr-ink);
+}
+
+/* ----------------------------------------------------------- not found page */
+
+.capell-error-page:has(.rr-shell) {
+    max-width: none;
+    padding: 0;
+}
+
+.capell-error-page:has(.rr-shell) .capell-error-recovery {
+    margin-inline: auto;
+    max-width: var(--rr-width);
+    padding-inline: var(--rr-gutter);
+    width: auto;
+}
+
+.capell-error-page:has(.rr-shell) .capell-error-recovery:not(:has(a, form)) {
+    display: none;
+}
+
+/* ------------------------------------------------------------------- footer */
+
+.rr-footer .rr-section-inner {
+    padding-block: clamp(2.75rem, 4.2vw, 3.75rem) 1.75rem;
 }
 
 .rr-footer-grid {
     display: grid;
-    gap: clamp(2rem, 4vw, 3rem);
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 2rem 2.5rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.rr-footer-brand {
-    display: grid;
-    gap: 0.75rem;
+.rr-footer-brand,
+.rr-footer-grid > section:last-child:nth-child(even) {
+    grid-column: 1 / -1;
+}
+
+.rr-footer-brand p {
+    margin: 0;
 }
 
 .rr-footer-wordmark {
-    color: var(--rr-ink);
-    font-family: var(--theme-heading-font, 'Source Serif 4', Georgia, serif);
-    font-size: 1.05rem;
-    font-weight: 700;
+    font-family: var(--rr-heading-face);
+    font-size: 1.875rem;
+    font-weight: 600;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
 }
 
-.rr-footer-summary {
-    color: var(--rr-muted);
-    margin: 0;
-    max-width: 22rem;
+.rr-footer-brand .rr-footer-summary {
+    margin-block-start: 0.6rem;
+    max-width: 20rem;
 }
 
-.rr-footer-heading {
-    color: var(--rr-faint);
-    font-size: 0.72rem;
+.rr-shell .rr-footer-heading {
+    font-family: inherit;
+    font-size: 1.125rem;
     font-weight: 700;
-    letter-spacing: 0.05em;
-    margin: 0 0 0.85rem;
-    text-transform: uppercase;
+    letter-spacing: 0;
+    margin-block-end: 0.35rem;
 }
 
 .rr-footer-links {
-    display: grid;
-    gap: 0.55rem;
     list-style: none;
     margin: 0;
     padding: 0;
 }
 
-.rr-footer-links a {
+.rr-footer a {
     align-items: center;
-    color: var(--rr-muted);
+    color: var(--rr-ink);
     display: inline-flex;
     min-block-size: 2.75rem;
-    text-decoration: none;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    padding-block: max(0px, (2.75rem - 1lh) / 2);
+    text-decoration: underline;
+    text-decoration-color: var(--rr-line);
+    text-underline-offset: 0.25rem;
 }
 
-.rr-footer-links a:hover,
-.rr-footer-links a:focus-visible {
-    color: var(--rr-ink);
+.rr-footer a:hover {
+    text-decoration-color: currentColor;
 }
 
 .rr-footer-base {
     align-items: center;
-    border-top: 1px solid var(--rr-line-soft);
-    color: var(--rr-faint);
     display: flex;
     flex-wrap: wrap;
-    font-size: 0.8rem;
-    gap: 1rem;
-    justify-content: space-between;
-    margin-top: clamp(2rem, 4vw, 3rem);
-    padding-top: clamp(1.5rem, 3vw, 2rem);
+    font-size: 1rem;
+    gap: 0 1.6rem;
+    margin-block-start: 2rem;
 }
 
-/* ------------------------------------------------------------- brand tokens */
+@media (min-width: 48rem) {
+    .rr-footer-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
 
-/* --theme-spacing: shared fleet scale. `balanced` (unconditioned) stays
-   default; `compact` tightens the grid gap. */
+    .rr-footer-grid > section:last-child:nth-child(even) {
+        grid-column: auto;
+    }
+}
+
+@media (min-width: 64rem) {
+    .rr-footer-grid {
+        grid-auto-columns: minmax(0, 1fr);
+        grid-auto-flow: column;
+        grid-template-columns: minmax(0, 1.6fr);
+    }
+
+    .rr-footer-brand,
+    .rr-footer-grid > section:last-child:nth-child(even) {
+        grid-column: auto;
+    }
+}
+
+/* ---------------------------------------------------------- the owner's looks
+
+   Theme Studio writes these as --theme-* values. The first option of each is
+   what stands above. */
+
 @container rr-tokens style(--theme-spacing: compact) {
-    .rr-grid {
-        gap: 0.75rem;
+    .rr-section-inner {
+        padding-block: clamp(2rem, 4vw, 3.5rem);
     }
 }
 
-/* --theme-card-style: `subtle` matches the unconditioned hairline-bordered
-   look; `bordered` thickens toward the accent line. */
+@container rr-tokens style(--theme-spacing: airy) {
+    .rr-section:not(.rr-opening) .rr-section-inner {
+        padding-block: clamp(4rem, 9vw, 8rem);
+    }
+}
+
 @container rr-tokens style(--theme-card-style: bordered) {
-    .rr-card {
-        border-color: var(--rr-accent-line);
+    .rr-toc,
+    .rr-admonition {
+        outline: 1px solid var(--rr-line);
     }
 }
 
-/* --theme-card-density: `comfortable` (unconditioned) stays default; `compact`
-   and `spacious` are gated explicitly. */
 @container rr-tokens style(--theme-card-density: compact) {
-    .rr-card {
-        padding: 0.75rem;
+    .rr-api-card,
+    .rr-toc,
+    .rr-admonition {
+        padding: 0.6rem 0.85rem;
     }
 }
 
 @container rr-tokens style(--theme-card-density: spacious) {
-    .rr-card {
-        padding: 1.75rem;
+    .rr-api-card,
+    .rr-toc,
+    .rr-admonition {
+        padding: 1.6rem 1.75rem;
     }
 }
 
-/* --theme-heading-scale: sanitised to compact | balanced | expressive. */
 @container rr-tokens style(--theme-heading-scale: compact) {
-    .rr-shell {
-        --rr-heading-scale: 0.92;
+    .rr-shell,
+    .rr-section,
+    .rr-section-inner {
+        --rr-heading-scale: 0.9;
     }
 }
 
 @container rr-tokens style(--theme-heading-scale: expressive) {
-    .rr-shell {
+    .rr-shell,
+    .rr-section,
+    .rr-section-inner {
         --rr-heading-scale: 1.12;
     }
 }
 
-/* --theme-layout-presentation: `full-bleed` lets a section run edge to edge
-   instead of Knowledge's default contained max-width column. */
 @container rr-tokens style(--theme-layout-presentation: full-bleed) {
     .rr-section-inner {
         max-width: none;
     }
 }
 
-/* --theme-overlay-treatment: `strong` deepens the accent line used on
-   admonition callouts and card borders. */
 @container rr-tokens style(--theme-overlay-treatment: strong) {
-    .rr-shell {
-        --rr-accent-line: color-mix(in srgb, var(--rr-accent) 60%, transparent);
+    .rr-door-words {
+        --rr-shade: #0a1426;
     }
 }
 
-.rr-card h3 {
-    font-size: clamp(
-        calc(1rem * var(--rr-heading-scale) * 0.95),
-        0.95rem + 0.2vw,
-        calc(1rem * var(--rr-heading-scale))
-    );
-}
-
-@media (prefers-reduced-motion: no-preference) {
-    .rr-button,
-    .rr-button-filled,
-    .rr-card,
-    .rr-quick-link {
-        transition:
-            background-color 0.15s var(--rr-ease),
-            border-color 0.15s var(--rr-ease),
-            color 0.15s var(--rr-ease);
+/* The menu of pages: `plain` stands above. A long manual wants more on the
+   screen at once, and a deep one wants a line that shows the level. */
+@container rr-tokens style(--theme-docs-navigation: guided) {
+    .rr-tree-children {
+        border-inline-start: 2px solid var(--rr-line-soft);
+        margin-inline-start: 0.45rem;
+        padding-inline-start: 0.9rem;
     }
 }
 
-@media (max-width: 1023px) {
-    .rr-shell .capell-desktop-nav,
-    .rr-shell .capell-desktop-nav-action {
-        display: none !important;
+@container rr-tokens style(--theme-docs-navigation: condensed) {
+    .rr-tree {
+        font-size: 1rem;
     }
 
-    .rr-shell .capell-mobile-nav {
-        display: block;
+    .rr-tree-leaf,
+    .rr-tree-node > summary {
+        min-block-size: 2rem;
+        padding-block: 0.15rem;
+    }
+
+    .rr-tree-children {
+        margin-inline-start: 1rem;
     }
 }
 
-/* ------------------------------------------------------------------ print */
+/* --------------------------------------------------------- paper and screens */
 
 @media print {
     .rr-shell {
@@ -1259,92 +2692,37 @@
         color: #111318;
     }
 
-    .rr-skip-link,
     .rr-navbar,
-    .rr-actions,
     .rr-footer,
-    .rr-copy-button {
+    .rr-copy-button,
+    .rr-tree-nav,
+    .rr-feedback {
         display: none !important;
-    }
-
-    .rr-tree,
-    .rr-toc {
-        position: static;
     }
 }
 
-/* Forced-colors / high-contrast (mirrors fleet-wide Wave 11.5 pattern). */
 @media (forced-colors: active) {
     .rr-shell a:focus-visible,
     .rr-shell button:focus-visible,
     .rr-shell input:focus-visible,
+    .rr-shell select:focus-visible,
+    .rr-shell textarea:focus-visible,
     .rr-shell summary:focus-visible,
-    .rr-shell [tabindex]:focus-visible {
+    .rr-shell [tabindex]:focus-visible,
+    .rr-search-box:focus-within {
         outline: 2px solid;
         outline-offset: 2px;
     }
 
-    .rr-card {
-        border: 1px solid transparent;
+    .rr-door-words {
+        background: Canvas;
+        padding-block-start: 1rem;
     }
 }
 
 @media (prefers-contrast: more) {
-    .rr-card {
-        border-color: var(--rr-ink);
-    }
-
-    .rr-changelog-flag-patch {
-        color: var(--rr-ink);
-    }
-}
-
-/* --theme-docs-navigation (Theme Studio identity control, this theme only).
-   Knowledge is the only theme with a real documentation tree, and the tree is
-   the product: a ten-page handbook wants roomy, obvious rows, while an API
-   reference with a hundred endpoints needs as many of them on screen at once
-   as possible, and a deep nested manual needs indent guides to keep the reader
-   located. Options are plain | guided | condensed; `plain` is the
-   unconditioned default and therefore has no block. */
-@container rr-tokens style(--theme-docs-navigation: guided) {
-    .rr-shell .rr-tree-children {
-        border-inline-start: 1px solid var(--rr-line-soft);
-        margin-inline-start: 1.05rem;
-        padding-inline-start: 0.5rem;
-    }
-
-    .rr-shell .rr-tree-leaf[aria-current='page'] {
-        box-shadow: inset 0.15rem 0 0 var(--rr-accent);
-    }
-
-    .rr-shell .rr-tree-node > summary {
-        font-weight: 600;
-    }
-}
-
-@container rr-tokens style(--theme-docs-navigation: condensed) {
-    .rr-shell .rr-tree {
-        font-size: 0.82rem;
-        gap: 0;
-    }
-
-    .rr-shell .rr-tree-children {
-        gap: 0;
-        margin-inline-start: 0.6rem;
-    }
-
-    .rr-shell .rr-tree-leaf,
-    .rr-shell .rr-tree-node > summary {
-        font-size: 0.82rem;
-        min-block-size: 2rem;
-        padding-block: 0.15rem;
-    }
-
-    .rr-shell .rr-tree-leaf {
-        padding-inline-start: 1rem;
-    }
-
-    .rr-shell .rr-toc {
-        font-size: 0.82rem;
+    .rr-shell {
+        --rr-muted: var(--rr-ink);
+        --rr-line-soft: var(--rr-line);
     }
 }

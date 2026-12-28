@@ -5,9 +5,9 @@
         "default": {
             "source": {
                 "ref": "HEAD",
-                "commit": "d779a5d222fb34cbaed8ccb7133e0c8a9f6e1d5d",
+                "commit": "163cd891930cc957147f06ed2873a5bc85185cee",
                 "providers": {
-                    "KnowledgeThemeServiceProvider.php": "1d2c71853dc2b9d80fa219c9b492e48de79bd849bebdc2e84c3f7d98dbe585c8",
+                    "KnowledgeThemeServiceProvider.php": "7c8b281bc4f30ac060b73403a72da04a526e6e727e9160fc26d82aa92624afc1",
                     "Providers/ConsoleServiceProvider.php": "b0690c07f8e02b167abc125ec624a0bdd4fcb39a9d77fceed2f4e87f644f6192"
                 },
                 "configure": null
@@ -116,6 +116,14 @@
                         "context"
                     ],
                     [
+                        "content-widget",
+                        "renderable:layout-widget:capell.widget.docs.picture-links",
+                        "Capell\\Core\\Data\\RenderableDefinitionData",
+                        "Capell\\Core\\Support\\Renderables\\RenderableRegistry",
+                        "runtime",
+                        "context"
+                    ],
+                    [
                         "model",
                         "model-interceptor:Capell\\Core\\Models\\Theme:Capell\\ThemeKnowledge\\Support\\Interceptors\\Themes\\KnowledgeThemeInterceptor:knowledge",
                         "Capell\\ThemeKnowledge\\Support\\Interceptors\\Themes\\KnowledgeThemeInterceptor",
@@ -159,6 +167,11 @@
                         [
                             "content-widget",
                             "renderable:layout-widget:capell.widget.docs.feedback-footer",
+                            "Capell\\Core\\Data\\RenderableDefinitionData"
+                        ],
+                        [
+                            "content-widget",
+                            "renderable:layout-widget:capell.widget.docs.picture-links",
                             "Capell\\Core\\Data\\RenderableDefinitionData"
                         ]
                     ],
@@ -280,6 +293,19 @@
                                         "viewDataResolver": null
                                     }
                                 ],
+                                "capell.widget.docs.picture-links": [
+                                    "Capell\\Core\\Data\\RenderableDefinitionData",
+                                    {
+                                        "adminPreview": null,
+                                        "assetComponent": null,
+                                        "blade": "capell-theme-knowledge::widget.picture-links",
+                                        "contribution": null,
+                                        "key": "capell.widget.docs.picture-links",
+                                        "livewire": null,
+                                        "type": "layout-widget",
+                                        "viewDataResolver": null
+                                    }
+                                ],
                                 "capell.widget.docs.search-spotlight-hero": [
                                     "Capell\\Core\\Data\\RenderableDefinitionData",
                                     {
@@ -326,13 +352,13 @@
                                         "css": "vendor/capell/themes/knowledge.css"
                                     },
                                     "bestFit": [
+                                        "Help centres",
                                         "Product documentation",
                                         "Developer/API references",
                                         "Internal knowledge bases",
-                                        "Help centers",
                                         "Technical handbooks"
                                     ],
-                                    "description": "A quiet, scannable reading surface for documentation and knowledge-base sites: a collapsible doc-tree sidebar, search-first landing, and serif-option long-form typography built for minimized CTAs.",
+                                    "description": "For help sites, with large picture links, plain guides and a number to ring.",
                                     "extends": "default",
                                     "frontend": {
                                         "editor": {
@@ -398,6 +424,9 @@
                                                     ]
                                                 }
                                             }
+                                        },
+                                        "runtime": {
+                                            "uses_foundation_script": true
                                         }
                                     },
                                     "includedSections": [
@@ -408,6 +437,7 @@
                                         "api-reference-parameter-table",
                                         "callout-admonition-system",
                                         "feedback-footer",
+                                        "picture-links",
                                         "contact-split"
                                     ],
                                     "key": "knowledge",
@@ -417,7 +447,7 @@
                                         [
                                             "Capell\\Core\\ThemeStudio\\Data\\ThemePresetData",
                                             {
-                                                "description": "Knowledge visual preset for paper-light surfaces, ink-toned headings, quiet borders, an optional serif reading face, and minimized-CTA doc-tree/search/admonition vocabulary.",
+                                                "description": "Evening blue bands and lamp yellow on white, with soft serif headings over a plain reading face.",
                                                 "key": "knowledge",
                                                 "layout": null,
                                                 "name": "Knowledge",
@@ -425,24 +455,24 @@
                                                 "sectionVariants": [],
                                                 "typePairing": null,
                                                 "values": {
-                                                    "accentColor": "#0f6e5e",
+                                                    "accentColor": "#8a5a00",
                                                     "alignment": "left",
-                                                    "bodyFont": "inter",
+                                                    "bodyFont": "manrope",
                                                     "cardDensity": "comfortable",
                                                     "cardStyle": "flat",
                                                     "docsNavigation": "plain",
-                                                    "foregroundColor": "#1c1917",
-                                                    "headingFont": "source-serif",
+                                                    "foregroundColor": "#101d36",
+                                                    "headingFont": "fraunces",
                                                     "headingScale": "balanced",
                                                     "layoutPresentation": "structured",
                                                     "mediaTreatment": "natural",
                                                     "motionIntensity": "minimal",
                                                     "navigationStyle": "quiet",
-                                                    "neutralColor": "#f5f3ef",
-                                                    "primaryColor": "#1c1917",
+                                                    "neutralColor": "#101d36",
+                                                    "primaryColor": "#14284a",
                                                     "radius": "sm",
                                                     "spacing": "balanced",
-                                                    "surfaceColor": "#fbfaf7"
+                                                    "surfaceColor": "#ffffff"
                                                 },
                                                 "version": 1
                                             }
@@ -450,7 +480,7 @@
                                         [
                                             "Capell\\Core\\ThemeStudio\\Data\\ThemePresetData",
                                             {
-                                                "description": "Late Edition visual preset for Knowledge: a dark, ink-and-paper-at-night reading register with the same serif-option heading face and scanable doc-tree/search/admonition vocabulary.",
+                                                "description": "A dark look for reading at night: pale words on near-black with green touches and a serif reading face.",
                                                 "key": "late-edition",
                                                 "layout": null,
                                                 "name": "Late Edition",
@@ -484,8 +514,8 @@
                                     "tags": [
                                         "Knowledge",
                                         "Knowledge Base",
-                                        "Developer Knowledge",
-                                        "Scanability",
+                                        "Help Centre",
+                                        "Documentation",
                                         "Search-first"
                                     ]
                                 }
@@ -519,7 +549,18 @@
                                         "pattern": "/^Knowledge [A-Za-z -]+ \\([^()]+\\)$/"
                                     }
                                 ],
+                                "icon": "heroicon-o-code-bracket",
                                 "name": [
+                                    "<package:theme-foundation>/src/Support/Providers/RegistersWidgetPickerCopy.php",
+                                    "static Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider():string",
+                                    {
+                                        "key": "ApiReferenceParameterTable",
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ],
+                                "words": [
                                     "<package:theme-foundation>/src/Support/Providers/RegistersWidgetPickerCopy.php",
                                     "static Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider():string",
                                     {
@@ -548,7 +589,18 @@
                                         "pattern": "/^Knowledge [A-Za-z -]+ \\([^()]+\\)$/"
                                     }
                                 ],
+                                "icon": "heroicon-o-exclamation-triangle",
                                 "name": [
+                                    "<package:theme-foundation>/src/Support/Providers/RegistersWidgetPickerCopy.php",
+                                    "static Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider():string",
+                                    {
+                                        "key": "CalloutAdmonitionSystem",
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ],
+                                "words": [
                                     "<package:theme-foundation>/src/Support/Providers/RegistersWidgetPickerCopy.php",
                                     "static Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider():string",
                                     {
@@ -577,7 +629,18 @@
                                         "pattern": "/^Knowledge [A-Za-z -]+ \\([^()]+\\)$/"
                                     }
                                 ],
+                                "icon": "heroicon-o-book-open",
                                 "name": [
+                                    "<package:theme-foundation>/src/Support/Providers/RegistersWidgetPickerCopy.php",
+                                    "static Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider():string",
+                                    {
+                                        "key": "DocTreeSidebar",
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ],
+                                "words": [
                                     "<package:theme-foundation>/src/Support/Providers/RegistersWidgetPickerCopy.php",
                                     "static Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider():string",
                                     {
@@ -606,7 +669,18 @@
                                         "pattern": "/^Knowledge [A-Za-z -]+ \\([^()]+\\)$/"
                                     }
                                 ],
+                                "icon": "heroicon-o-hand-thumb-up",
                                 "name": [
+                                    "<package:theme-foundation>/src/Support/Providers/RegistersWidgetPickerCopy.php",
+                                    "static Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider():string",
+                                    {
+                                        "key": "FeedbackFooter",
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ],
+                                "words": [
                                     "<package:theme-foundation>/src/Support/Providers/RegistersWidgetPickerCopy.php",
                                     "static Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider():string",
                                     {
@@ -635,11 +709,62 @@
                                         "pattern": "/^Knowledge [A-Za-z -]+ \\([^()]+\\)$/"
                                     }
                                 ],
+                                "icon": "heroicon-o-bookmark",
                                 "name": [
                                     "<package:theme-foundation>/src/Support/Providers/RegistersWidgetPickerCopy.php",
                                     "static Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider():string",
                                     {
                                         "key": "InArticleTocScrollSpy",
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ],
+                                "words": [
+                                    "<package:theme-foundation>/src/Support/Providers/RegistersWidgetPickerCopy.php",
+                                    "static Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider():string",
+                                    {
+                                        "key": "InArticleTocScrollSpy",
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ]
+                            },
+                            "capell.widget.docs.picture-links": {
+                                "description": [
+                                    "<package:theme-foundation>/src/Support/Providers/RegistersWidgetPickerCopy.php",
+                                    "static Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider():string",
+                                    {
+                                        "key": "PictureLinks",
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ],
+                                "generated": [
+                                    "<package:theme-foundation>/src/Support/Providers/RegistersWidgetPickerCopy.php",
+                                    "static Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider(string $stored):bool",
+                                    {
+                                        "pattern": "/^Knowledge [A-Za-z -]+ \\([^()]+\\)$/"
+                                    }
+                                ],
+                                "icon": "heroicon-o-photo",
+                                "name": [
+                                    "<package:theme-foundation>/src/Support/Providers/RegistersWidgetPickerCopy.php",
+                                    "static Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider():string",
+                                    {
+                                        "key": "PictureLinks",
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ],
+                                "words": [
+                                    "<package:theme-foundation>/src/Support/Providers/RegistersWidgetPickerCopy.php",
+                                    "static Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider():string",
+                                    {
+                                        "key": "PictureLinks",
                                         "line": {
                                             "object": "Closure"
                                         }
@@ -664,7 +789,18 @@
                                         "pattern": "/^Knowledge [A-Za-z -]+ \\([^()]+\\)$/"
                                     }
                                 ],
+                                "icon": "heroicon-o-magnifying-glass",
                                 "name": [
+                                    "<package:theme-foundation>/src/Support/Providers/RegistersWidgetPickerCopy.php",
+                                    "static Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider():string",
+                                    {
+                                        "key": "SearchSpotlightHero",
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ],
+                                "words": [
                                     "<package:theme-foundation>/src/Support/Providers/RegistersWidgetPickerCopy.php",
                                     "static Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider():string",
                                     {
@@ -693,7 +829,18 @@
                                         "pattern": "/^Knowledge [A-Za-z -]+ \\([^()]+\\)$/"
                                     }
                                 ],
+                                "icon": "heroicon-o-clock",
                                 "name": [
+                                    "<package:theme-foundation>/src/Support/Providers/RegistersWidgetPickerCopy.php",
+                                    "static Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider():string",
+                                    {
+                                        "key": "VersionChangelogSurfaces",
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ],
+                                "words": [
                                     "<package:theme-foundation>/src/Support/Providers/RegistersWidgetPickerCopy.php",
                                     "static Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider():string",
                                     {
@@ -798,8 +945,31 @@
                             "type": "layout-widget",
                             "viewDataResolver": null
                         }
+                    ],
+                    [
+                        "Capell\\Core\\Data\\RenderableDefinitionData",
+                        {
+                            "adminPreview": null,
+                            "assetComponent": null,
+                            "blade": "capell-theme-knowledge::widget.picture-links",
+                            "contribution": null,
+                            "key": "capell.widget.docs.picture-links",
+                            "livewire": null,
+                            "type": "layout-widget",
+                            "viewDataResolver": null
+                        }
                     ]
                 ],
+                "tagged-consumers": {
+                    "capell.widget_schema.extenders": [
+                        "Capell\\ThemeKnowledge\\Filament\\Extenders\\KnowledgeWidgetContentExtender"
+                    ]
+                },
+                "tags": {
+                    "capell.widget_schema.extenders": [
+                        "Capell\\ThemeKnowledge\\Filament\\Extenders\\KnowledgeWidgetContentExtender"
+                    ]
+                },
                 "vendor-assets": [
                     [
                         "Capell\\Core\\Data\\VendorAssetData",
@@ -833,6 +1003,16 @@
                 "config-values": {
                     "app.providers": [
                         "Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider"
+                    ]
+                },
+                "tagged-consumers": {
+                    "capell.widget_schema.extenders": [
+                        "Capell\\ThemeKnowledge\\Filament\\Extenders\\KnowledgeWidgetContentExtender"
+                    ]
+                },
+                "tags": {
+                    "capell.widget_schema.extenders": [
+                        "Capell\\ThemeKnowledge\\Filament\\Extenders\\KnowledgeWidgetContentExtender"
                     ]
                 }
             },
@@ -889,6 +1069,14 @@
                 [
                     "content-widget",
                     "renderable:layout-widget:capell.widget.docs.feedback-footer",
+                    "Capell\\Core\\Data\\RenderableDefinitionData",
+                    "Capell\\Core\\Support\\Renderables\\RenderableRegistry",
+                    "runtime",
+                    "context"
+                ],
+                [
+                    "content-widget",
+                    "renderable:layout-widget:capell.widget.docs.picture-links",
                     "Capell\\Core\\Data\\RenderableDefinitionData",
                     "Capell\\Core\\Support\\Renderables\\RenderableRegistry",
                     "runtime",

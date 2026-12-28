@@ -1,18 +1,13 @@
 @php
     use Capell\Core\Support\Security\PublicUrlSanitizer;
+    use Capell\FoundationTheme\Support\LayoutChromeContent;
     use Capell\Frontend\Facades\Frontend;
-    use Capell\LayoutBuilder\Support\LayoutContainerVisibility;
 
     $site = Frontend::site();
-    $layout = Frontend::layout();
-    // A container the editor hid renders nothing, its navigation or footer data included.
-    $containers = LayoutContainerVisibility::visible($layout?->containers);
+    $navigation = LayoutChromeContent::navigation(Frontend::layout());
+    $showsSiteDetails = $navigation === [];
     $siteTitle = $site?->translation?->title ?? $site?->name;
     $homeUrl = $site?->siteDomain?->url ?? '/';
-    $headerWidgets = data_get($containers, 'header.widgets', []);
-    $hasHeaderWidgets = is_array($headerWidgets) && $headerWidgets !== [];
-    $navigation = data_get($containers, 'header.meta.navigation', []);
-    $navigation = is_array($navigation) ? $navigation : [];
     $navigation = array_replace([
         'brand' => $siteTitle,
         'homeUrl' => $homeUrl,
@@ -23,10 +18,12 @@
     $ctaLabel = data_get($navigation, 'ctaLabel', data_get($navigation, 'cta_label'));
     $ctaUrl = PublicUrlSanitizer::sanitize(data_get($navigation, 'ctaUrl', data_get($navigation, 'cta_url')));
     $safeNavHomeUrl = PublicUrlSanitizer::sanitize(data_get($navigation, 'homeUrl', $homeUrl)) ?? $homeUrl;
+    $currentPath = '/' . trim(request()->path(), '/');
     $safeLinks = collect($links)
-        ->map(static function (mixed $link): array {
+        ->map(static function (mixed $link) use ($homeUrl, $currentPath): array {
             $link = (array) $link;
             $link['url'] = PublicUrlSanitizer::sanitize(data_get($link, 'url', data_get($link, 'href'))) ?? $homeUrl;
+            $link['active'] = $link['url'] === $currentPath;
 
             return $link;
         })
@@ -35,36 +32,17 @@
 @endphp
 
 {{--
-    Knowledge's own header chrome, wired through `Theme::meta.header_file`
-    (see `layout/index.blade.php`'s `<x-dynamic-component>` fallback and
-    `KnowledgeThemeServiceProvider::registerLayoutAreas()`'s docblock) —
-    mirrors `capell-theme-platform::header.index` exactly.
+    Knowledge's header, wired through `Theme::meta.header_file`. A layout that
+    carries its own navigation, as the demo layouts do, shows that. Every other
+    page shows the site's own logo and menu, drawn by Foundation's header.
 
-    Renders configured header widgets when an admin supplies them. Otherwise,
-    the demo's container metadata supplies Knowledge's complete docs-native
-    navigation, including the shared keyboard-operable mobile disclosure.
-
-    `rr-shell` is carried on this element (rather than a page-level wrapper,
-    which does not exist since this theme is definition-only) so the
-    `--rr-*` token derivations and `@container rr-tokens style(--theme-*: ...)`
-    rules in `resources/css/theme-knowledge.css` still resolve here.
+    `rr-shell` is on this element because there is no page-level wrapper: the
+    `--rr-*` tokens in `resources/css/theme-knowledge.css` resolve from it.
 --}}
-<header class="rr-shell rr-navbar">
-    @if ($hasHeaderWidgets)
-        <div class="rr-navbar-inner">
-            <a
-                href="{{ $homeUrl }}"
-                class="rr-navbar-brand"
-            >
-                <span class="rr-navbar-wordmark">{{ $siteTitle }}</span>
-            </a>
-
-            <x-capell::layout.area
-                area="header"
-                :layout="$layout"
-            />
-        </div>
-    @else
+@if ($showsSiteDetails)
+    <x-capell::header.index shell-class="rr-shell rr-site-header" />
+@else
+    <header class="rr-shell rr-navbar">
         <nav
             class="rr-navbar-inner"
             aria-label="{{ __('capell-theme-knowledge::generic.primary_navigation') }}"
@@ -81,7 +59,10 @@
             <ul class="rr-navbar-links capell-desktop-nav">
                 @foreach ($safeLinks as $link)
                     <li>
-                        <a href="{{ data_get($link, 'url', $homeUrl) }}">
+                        <a
+                            href="{{ data_get($link, 'url', $homeUrl) }}"
+                            @if ($link['active']) aria-current="page" @endif
+                        >
                             {{ data_get($link, 'label', data_get($link, 'title', '')) }}
                         </a>
                     </li>
@@ -90,7 +71,7 @@
 
             @if (filled($ctaLabel) && filled($ctaUrl))
                 <a
-                    class="rr-button rr-button-filled capell-desktop-nav-action"
+                    class="rr-button rr-button-filled"
                     href="{{ $ctaUrl }}"
                 >
                     {{ $ctaLabel }}
@@ -100,13 +81,11 @@
             {!!
                 view('capell-theme-foundation::theme.partials.mobile-navigation', [
                     'links' => $safeLinks,
-                    'ctaLabel' => $ctaLabel,
-                    'ctaUrl' => $ctaUrl,
                 ])->render()
             !!}
         </nav>
-    @endif
-</header>
+    </header>
+@endif
 
 <span
     id="main-content"

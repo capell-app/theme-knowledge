@@ -138,10 +138,10 @@
         "privateDocsRequested": false
     },
     "marketplace": {
-        "summary": "Light and dark looks for guides, API references and changelogs, with a folding page tree and a contents list in each article.",
-        "description": "A reading theme for product documentation. Guides get a folding page tree, an On this page list in each article and a home page of popular pages, with a search box when Search is on. More sections cover a changelog marked Breaking, Minor or Patch, an API parameter table with a Copy button, callout boxes and Yes and No buttons at the foot of a page when the Knowledge Base package is installed and the section is given a collection and an article. It comes in a light look and a dark one called Late Edition. This theme does not create articles.",
-        "problem": "I publish docs for a product and want readers to find a guide, check a parameter and see what changed without hunting.",
-        "outcome": "Readers browse a folding page tree, jump around an article by its contents list and see exactly which release changed what.",
+        "summary": "Tall picture links and a search band for help sites, with a folding page tree, changelog and API tables in a light and a dark look.",
+        "description": "A theme for help and documentation sites. The home page opens with a search band, when Search is on, and two to four tall photographs that each lead to up to three answers. A band with a phone number serves the urgent case. Guides get a folding page tree, an On this page list, code samples, an API parameter table with a Copy button and callout boxes. A changelog can mark an entry Breaking, Minor or Patch. Yes and No buttons need the Knowledge Base package. It comes in a light look and a dark one called Late Edition. This theme does not create articles.",
+        "problem": "I run a help site and want people to find the one answer they need without reading a long list of articles.",
+        "outcome": "Readers pick the picture that fits their situation, search, or browse the page tree, and long guides stay easy to read.",
         "faq": [
             {
                 "question": "Does Knowledge create the articles or run a help centre?",
@@ -149,37 +149,37 @@
             },
             {
                 "question": "Is there always a search box on the home page?",
-                "answer": "No. It appears above the popular pages only when the Search package is installed and public search is on. Without them the page says search is currently unavailable and offers the popular pages."
+                "answer": "No. It appears only when the Search package is installed and public search is on. Without them the band keeps its heading and your links."
             },
             {
                 "question": "What does the feedback section do without Knowledge Base?",
-                "answer": "It says feedback is not available on the site. With Knowledge Base installed and a collection and an article chosen, it shows Yes and No buttons."
+                "answer": "It leaves no trace on the public page. With Knowledge Base installed and a collection and an article chosen, it shows Yes and No buttons."
             },
             {
                 "question": "Is there a dark look?",
-                "answer": "Yes. Late Edition is the dark look, with a near-black page, cream text and bright green. Knowledge is the light look, with a near-white page and deep green accents."
+                "answer": "Yes. Late Edition is the dark look. Knowledge is the light look, with evening blue bands and lamp yellow buttons, and it also has dark colours for visitors who prefer them."
             }
         ],
         "screenshots": [
             {
                 "path": "docs/screenshots/knowledge-homepage.webp",
-                "alt": "A documentation home page with a page tree on the left, popular page links, tip and note boxes and recent releases",
-                "caption": "The home page leads to popular guides and shows the latest changelog entries."
+                "alt": "A help home page with a search box, three tall photographs that carry links and a yellow band with a phone number",
+                "caption": "Tall pictures ask where the visitor is and lead to the right guides."
             },
             {
                 "path": "docs/screenshots/knowledge-directory.webp",
-                "alt": "A guides page with an expanded page tree, a grid of popular pages, three article cards and page numbers",
-                "caption": "A tree on the left and a list of articles give readers two ways to find a guide."
+                "alt": "A guides page with a folding page tree on the left and ten guides listed by the date they were last checked",
+                "caption": "The page tree and the list give readers two ways to find a guide."
             },
             {
                 "path": "docs/screenshots/knowledge-detail.webp",
-                "alt": "A guide page with an On this page list, warning, danger and tip boxes, a parameter table and a copyable code sample",
-                "caption": "Callout boxes, tables and code samples sit inside the article."
+                "alt": "A guide with a page tree, a list of what is on the page, photographs, sample messages and a table of commands",
+                "caption": "Pictures, samples and tables sit inside the guide, beside the page tree."
             },
             {
                 "path": "docs/screenshots/knowledge-cta.webp",
-                "alt": "A release page with an upgrade banner, a changelog with Breaking, Minor and Patch labels and a danger callout",
-                "caption": "Each changelog entry is labelled so readers can spot a breaking change."
+                "alt": "A page headed Find my booking with a numbered list of steps and a band with two buttons",
+                "caption": "A short page for one task, with the next step in a band below."
             }
         ],
         "categories": ["frontend", "themes"]
@@ -211,6 +211,11 @@
             {
                 "type": "content-widget",
                 "key": "renderable:layout-widget:capell.widget.docs.in-article-toc-scroll-spy",
+                "providerBucket": "runtime"
+            },
+            {
+                "type": "content-widget",
+                "key": "renderable:layout-widget:capell.widget.docs.picture-links",
                 "providerBucket": "runtime"
             },
             {

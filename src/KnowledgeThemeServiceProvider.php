@@ -14,13 +14,16 @@ use Capell\Core\Support\Renderables\RenderableRegistry;
 use Capell\Core\ThemeStudio\Data\ThemeDefinitionData;
 use Capell\Core\ThemeStudio\Data\ThemePresetData;
 use Capell\Core\ThemeStudio\Theme\ThemeRegistry;
+use Capell\FoundationTheme\Support\Assets\PackagedThemeStylesheet;
 use Capell\FoundationTheme\Support\Editor\StandardThemeEditorSchema;
 use Capell\FoundationTheme\Support\Providers\AbstractThemeServiceProvider;
 use Capell\FoundationTheme\Support\Providers\RegistersLayoutNativeThemeDefaults;
 use Capell\FoundationTheme\Support\Providers\RegistersWidgetPickerCopy;
+use Capell\LayoutBuilder\Contracts\Extenders\WidgetContentExtender;
 use Capell\LayoutBuilder\Support\LayoutAreas\LayoutAreaRegistry;
 use Capell\ThemeKnowledge\Actions\ResolveKnowledgeBaseIntegrationAction;
 use Capell\ThemeKnowledge\Enums\WidgetComponentEnum;
+use Capell\ThemeKnowledge\Filament\Extenders\KnowledgeWidgetContentExtender;
 use Capell\ThemeKnowledge\Providers\ConsoleServiceProvider;
 use Capell\ThemeKnowledge\Support\Interceptors\Themes\KnowledgeThemeInterceptor;
 use Illuminate\Contracts\View\View as ViewContract;
@@ -64,25 +67,26 @@ final class KnowledgeThemeServiceProvider extends AbstractThemeServiceProvider
         return new ThemeDefinitionData(
             key: self::THEME_KEY,
             name: 'Knowledge',
-            description: 'A quiet, scannable reading surface for documentation and knowledge-base sites: a collapsible doc-tree sidebar, search-first landing, and serif-option long-form typography built for minimized CTAs.',
+            description: 'For help sites, with large picture links, plain guides and a number to ring.',
             package: self::$packageName,
             previewImage: '/vendor/capell/themes/knowledge.webp',
-            tags: ['Knowledge', 'Knowledge Base', 'Developer Knowledge', 'Scanability', 'Search-first'],
-            bestFit: ['Product documentation', 'Developer/API references', 'Internal knowledge bases', 'Help centers', 'Technical handbooks'],
+            tags: ['Knowledge', 'Knowledge Base', 'Help Centre', 'Documentation', 'Search-first'],
+            bestFit: ['Help centres', 'Product documentation', 'Developer/API references', 'Internal knowledge bases', 'Technical handbooks'],
             presets: [
                 new ThemePresetData(
                     key: self::THEME_KEY,
                     name: 'Knowledge',
-                    description: 'Knowledge visual preset for paper-light surfaces, ink-toned headings, quiet borders, an optional serif reading face, and minimized-CTA doc-tree/search/admonition vocabulary.',
+                    description: 'Evening blue bands and lamp yellow on white, with soft serif headings over a plain reading face.',
                     previewImage: '/vendor/capell/themes/knowledge.webp',
                     values: [
-                        'primaryColor' => '#1c1917',
-                        'accentColor' => '#0f6e5e',
-                        'neutralColor' => '#f5f3ef',
-                        'surfaceColor' => '#fbfaf7',
-                        'foregroundColor' => '#1c1917',
-                        'headingFont' => 'source-serif',
-                        'bodyFont' => 'inter',
+                        'primaryColor' => '#14284a',
+                        // The theme draws the pale lamp yellow of its bands from this darker yellow, which stays readable as words on white.
+                        'accentColor' => '#8a5a00',
+                        'neutralColor' => '#101d36',
+                        'surfaceColor' => '#ffffff',
+                        'foregroundColor' => '#101d36',
+                        'headingFont' => 'fraunces',
+                        'bodyFont' => 'manrope',
                         'spacing' => 'balanced',
                         'alignment' => 'left',
                         'cardStyle' => 'flat',
@@ -99,7 +103,7 @@ final class KnowledgeThemeServiceProvider extends AbstractThemeServiceProvider
                 new ThemePresetData(
                     key: 'late-edition',
                     name: 'Late Edition',
-                    description: 'Late Edition visual preset for Knowledge: a dark, ink-and-paper-at-night reading register with the same serif-option heading face and scanable doc-tree/search/admonition vocabulary.',
+                    description: 'A dark look for reading at night: pale words on near-black with green touches and a serif reading face.',
                     previewImage: '/vendor/capell/themes/knowledge.webp',
                     values: [
                         'primaryColor' => '#e7e3da',
@@ -130,11 +134,13 @@ final class KnowledgeThemeServiceProvider extends AbstractThemeServiceProvider
                 'api-reference-parameter-table',
                 'callout-admonition-system',
                 'feedback-footer',
+                'picture-links',
                 'contact-split',
             ],
-            assets: ['css' => 'vendor/capell/themes/knowledge.css'],
+            assets: ['css' => PackagedThemeStylesheet::publicPath(self::THEME_KEY)],
             runtime: FrontendRuntime::Blade,
             frontend: [
+                'runtime' => ['uses_foundation_script' => true],
                 'editor' => StandardThemeEditorSchema::withExtraTokens(
                     groups: ['identity' => ['docsNavigation']],
                     tokens: ['docsNavigation' => ['options' => ['plain', 'guided', 'condensed']]],
@@ -150,6 +156,7 @@ final class KnowledgeThemeServiceProvider extends AbstractThemeServiceProvider
         parent::register();
 
         $this->app->register(ConsoleServiceProvider::class);
+        $this->app->tag(KnowledgeWidgetContentExtender::class, WidgetContentExtender::TAG);
     }
 
     #[Override]
@@ -157,7 +164,7 @@ final class KnowledgeThemeServiceProvider extends AbstractThemeServiceProvider
     {
         $this->loadTranslationsFrom(__DIR__ . '/../resources/lang', 'capell-theme-knowledge');
 
-        $this->registerWidgetPickerCopy('capell-theme-knowledge', 'Knowledge', array_column(WidgetComponentEnum::cases(), 'value', 'name'), static fn (string $key, string $field): mixed => trans('capell-theme-knowledge::widget_picker.' . $key . '.' . $field));
+        $this->registerWidgetPickerCopy('capell-theme-knowledge', 'Knowledge', array_column(WidgetComponentEnum::cases(), 'value', 'name'), static fn (string $key, string $field): mixed => trans('capell-theme-knowledge::widget_picker.' . $key . '.' . $field), array_combine(array_column(WidgetComponentEnum::cases(), 'name'), array_map(static fn (WidgetComponentEnum $widget): string => $widget->icon(), WidgetComponentEnum::cases())));
 
         $this->registerThemeViewNamespace('capell-theme-knowledge', __DIR__ . '/../resources/views');
 
@@ -243,12 +250,12 @@ final class KnowledgeThemeServiceProvider extends AbstractThemeServiceProvider
 
     /**
      * Registers Knowledge's own bespoke layout-builder widget component
-     * keys (`capell.widget.docs.{doc-tree-sidebar,in-article-toc-scroll-spy,search-spotlight-hero,version-changelog-surfaces,api-reference-parameter-table,callout-admonition-system,feedback-footer}`)
+     * keys (every case of {@see WidgetComponentEnum})
      * against the shared `RenderableRegistry`, mirroring
      * `PlatformThemeServiceProvider::registerBespokeWidgetRenderables()`.
      *
-     * These seven keys are new and owned solely by Knowledge — registering
-     * brand-new keys here is additive and cannot collide with or change any
+     * These keys are owned solely by Knowledge — registering
+     * them here is additive and cannot collide with or change any
      * other theme's rendering.
      *
      * Defensive registration, NOT graceful degradation at render time: each
@@ -267,6 +274,7 @@ final class KnowledgeThemeServiceProvider extends AbstractThemeServiceProvider
             WidgetComponentEnum::ApiReferenceParameterTable->value => 'capell-theme-knowledge::widget.api-reference-parameter-table',
             WidgetComponentEnum::CalloutAdmonitionSystem->value => 'capell-theme-knowledge::widget.callout-admonition-system',
             WidgetComponentEnum::FeedbackFooter->value => 'capell-theme-knowledge::widget.feedback-footer',
+            WidgetComponentEnum::PictureLinks->value => 'capell-theme-knowledge::widget.picture-links',
         ];
 
         foreach (WidgetComponentEnum::cases() as $widgetComponent) {

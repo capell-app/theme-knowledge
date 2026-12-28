@@ -26,10 +26,10 @@ To recover the previous design, reopen the previous theme's management entry, se
 - To enable the search section, install and enable **Search** and keep its public search route available. Follow the [Search setup guide](../../search/docs/overview.md); Knowledge Base is not required for search. Without Search or its public route, the section offers curated page links without a search form. The Search setting **Enable header search integration** controls the header entry only; turning it off does not hide this section’s search form.
 - Article feedback separately requires **Knowledge Base**, its public feedback route, and both collection and article context on the widget. Without these, the feedback section stays in a non-submitting fallback state.
 - The theme adds no package-specific settings, permissions, public routes, or database tables. Content access, publishing, and retention remain the responsibility of the packages that own the underlying content.
-- `capell:theme-knowledge-demo` can install sample pages for selected sites and languages. Scoped setup rewrites demo page content and layouts; `--force` also replaces site configuration; replace fictional documentation and endpoints before publishing.
+- `capell:theme-knowledge-demo` can install sample pages for selected sites and languages. A repeat keeps what somebody has changed; `--force` also sets the theme, the on-switch and the address of the site; replace fictional documentation and endpoints before publishing.
 
 ## Try fictional demo content safely
 
 Use private theme Preview for existing content. Ask a developer to follow [safe demo setup](../../theme-foundation/docs/demo-setup.md) in a disposable local site when you want fictional sample pages instead.
 
-A scoped demo run writes sample pages, widgets and demo layouts, including on repeats, and can adopt the site recovery page. An unscoped run refuses existing sites; a scoped run preserves site configuration unless the developer deliberately chooses the documented overwrite option. Review the target, languages and domains together before setup.
+A scoped demo run writes sample pages, sections and demo layouts for that site, and can fill the site recovery page while it still has its first text. A repeat refreshes what nobody has changed and leaves everything else alone. An unscoped run refuses existing sites; a scoped run preserves site configuration unless the developer deliberately chooses the documented overwrite option. Review the target, languages and domains together before setup.

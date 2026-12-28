@@ -3,6 +3,14 @@
 declare(strict_types=1);
 
 return [
+    'way' => [
+        'label' => 'Vorige und nächste Seite',
+        'previous' => 'Zurück',
+        'next' => 'Weiter',
+    ],
+    'article' => [
+        'checked' => 'Geprüft am',
+    ],
     'doc_tree' => [
         'heading' => 'Dokumentation',
     ],
@@ -10,24 +18,19 @@ return [
         'heading' => 'Auf dieser Seite',
     ],
     'search_hero' => [
-        'eyebrow' => 'Dokumentation',
-        'heading' => 'Finden Sie schnell, was Sie brauchen',
-        'label' => 'Dokumentation durchsuchen',
-        'placeholder' => 'Dokumentation durchsuchen…',
-        'button' => 'Dokumentation durchsuchen',
-        'unavailable_heading' => 'Die Suche ist derzeit nicht verfügbar',
-        'unavailable_body' => 'Stöbern Sie in den beliebten Seiten unten, um das Gesuchte zu finden.',
-        'quick_links_label' => 'Beliebte Seiten',
+        'heading' => 'Anleitungen durchsuchen',
+        'label' => 'Anleitungen durchsuchen',
+        'placeholder' => 'Anleitungen durchsuchen',
+        'button' => 'Suchen',
+        'quick_links_label' => 'Oft gelesen',
     ],
     'changelog' => [
-        'kicker' => 'Änderungsprotokoll',
-        'heading' => 'Was sich geändert hat, Version für Version',
+        'heading' => 'Was sich geändert hat',
         'flag_breaking' => 'Inkompatibel',
         'flag_minor' => 'Geringfügig',
         'flag_patch' => 'Korrektur',
     ],
     'api_table' => [
-        'kicker' => 'API-Referenz',
         'heading' => 'Parameter',
         'column_name' => 'Name',
         'column_type' => 'Typ',
@@ -46,6 +49,5 @@ return [
         'yes' => 'Ja',
         'no' => 'Nein',
         'reason_heading' => 'Falls nicht, was hat Sie behindert?',
-        'unavailable' => 'Feedback ist auf dieser Website nicht verfügbar. Nutzen Sie die Links zur Dokumentation oder den Support-Weg der Website, wenn Sie weiterhin Hilfe benötigen.',
     ],
 ];

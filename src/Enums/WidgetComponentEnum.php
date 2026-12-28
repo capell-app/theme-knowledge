@@ -15,11 +15,10 @@ use Capell\ThemeKnowledge\KnowledgeThemeServiceProvider;
  * pattern `Capell\ThemePlatform\Enums\WidgetComponentEnum`
  * established for the reference layout-native theme conversion.
  *
- * These seven are Knowledge's signature docs/knowledge-base widgets (Wave
- * 6, Part 2 §E): a collapsible doc-tree sidebar, an in-article scroll-spy
- * table of contents, a search-first hero, version/changelog surfaces, an API
- * reference parameter table, an admonition callout system, and a
- * "was this helpful" feedback footer.
+ * They are the sections of a help or documentation site: a menu of its pages,
+ * the headings of an article, an opening with search, tall pictures with the
+ * most wanted answers, what changed in each version, a parameter table, notes
+ * and a phone band, and the question whether a page helped.
  */
 enum WidgetComponentEnum: string
 {
@@ -30,4 +29,20 @@ enum WidgetComponentEnum: string
     case ApiReferenceParameterTable = 'capell.widget.docs.api-reference-parameter-table';
     case CalloutAdmonitionSystem = 'capell.widget.docs.callout-admonition-system';
     case FeedbackFooter = 'capell.widget.docs.feedback-footer';
+    case PictureLinks = 'capell.widget.docs.picture-links';
+
+    /** The icon in the Add widget window. */
+    public function icon(): string
+    {
+        return match ($this) {
+            self::DocTreeSidebar => 'heroicon-o-book-open',
+            self::InArticleTocScrollSpy => 'heroicon-o-bookmark',
+            self::SearchSpotlightHero => 'heroicon-o-magnifying-glass',
+            self::VersionChangelogSurfaces => 'heroicon-o-clock',
+            self::ApiReferenceParameterTable => 'heroicon-o-code-bracket',
+            self::CalloutAdmonitionSystem => 'heroicon-o-exclamation-triangle',
+            self::FeedbackFooter => 'heroicon-o-hand-thumb-up',
+            self::PictureLinks => 'heroicon-o-photo',
+        };
+    }
 }

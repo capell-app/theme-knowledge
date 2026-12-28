@@ -1,0 +1,344 @@
+{
+    "homepage: search-spotlight-hero": {
+        "type": "search-spotlight-hero",
+        "artefact": {
+            "label": "Create a webhook",
+            "lines": [
+                "POST /v4/webhooks",
+                "{",
+                "  \"url\": \"https://example.com/hooks/fieldnote\",",
+                "  \"events\": [\"page.published\", \"page.archived\"]",
+                "}",
+                "",
+                "201 Created",
+                "{ \"id\": \"wh_2f81\", \"status\": \"active\" }"
+            ]
+        },
+        "tree": [
+            {
+                "label": "Getting started",
+                "children": [
+                    {
+                        "label": "Installation",
+                        "url": "/theme-knowledge-directory"
+                    },
+                    {
+                        "label": "Authentication",
+                        "url": "/theme-knowledge-directory"
+                    },
+                    {
+                        "label": "Your first request",
+                        "url": "/theme-knowledge-directory"
+                    }
+                ]
+            },
+            {
+                "label": "Guides",
+                "children": [
+                    {
+                        "label": "Configuring webhooks",
+                        "url": "/theme-knowledge-detail"
+                    },
+                    {
+                        "label": "Rate limits",
+                        "url": "/theme-knowledge-detail#api-reference-parameter-table"
+                    },
+                    {
+                        "label": "Pagination",
+                        "url": "/theme-knowledge-detail#api-reference-parameter-table"
+                    }
+                ]
+            },
+            {
+                "label": "API reference",
+                "children": [
+                    {
+                        "label": "Endpoints",
+                        "url": "/theme-knowledge-detail#api-reference-parameter-table"
+                    },
+                    {
+                        "label": "Errors",
+                        "url": "/theme-knowledge-contact"
+                    }
+                ]
+            },
+            {
+                "label": "Changelog",
+                "url": "/theme-knowledge-cta#version-changelog-surfaces"
+            }
+        ],
+        "treeHeading": "Documentation",
+        "treeVariant": "nested",
+        "variant": "full",
+        "eyebrow": "Documentation",
+        "heading": "Find what you need, fast",
+        "summary": "Search the whole Fieldnote Knowledge library, or jump straight into the guide, API reference, or changelog you were already looking for.",
+        "searchAction": "#search",
+        "searchProvided": false,
+        "quickLinks": [
+            {
+                "tag": "Guide",
+                "label": "Getting started with Fieldnote Knowledge",
+                "url": "/theme-knowledge-directory"
+            },
+            {
+                "tag": "Guide",
+                "label": "Configuring webhooks",
+                "url": "/theme-knowledge-detail"
+            },
+            {
+                "tag": "API",
+                "label": "Endpoint reference",
+                "url": "/theme-knowledge-detail#api-reference-parameter-table"
+            },
+            {
+                "tag": "Changelog",
+                "label": "What changed in v4.2",
+                "url": "/theme-knowledge-cta#version-changelog-surfaces"
+            }
+        ]
+    },
+    "detail: search-spotlight-hero": {
+        "type": "search-spotlight-hero",
+        "variant": "compact",
+        "eyebrow": "Documentation",
+        "heading": "Configuring webhooks",
+        "summary": "How to register an endpoint, verify the signing secret, and replay a failed delivery.",
+        "searchAction": "#search",
+        "searchProvided": false,
+        "quickLinks": [
+            {
+                "tag": "Guide",
+                "label": "Authentication",
+                "url": "/theme-knowledge-directory"
+            },
+            {
+                "tag": "API",
+                "label": "Endpoint reference",
+                "url": "/theme-knowledge-detail#api-reference-parameter-table"
+            }
+        ]
+    },
+    "detail: doc-tree-sidebar": {
+        "type": "doc-tree-sidebar",
+        "variant": "nested",
+        "heading": "Documentation",
+        "currentUrl": "/theme-knowledge-detail",
+        "tree": [
+            {
+                "label": "Getting started",
+                "children": [
+                    {
+                        "label": "Installation",
+                        "url": "/theme-knowledge-directory"
+                    },
+                    {
+                        "label": "Authentication",
+                        "url": "/theme-knowledge-directory"
+                    },
+                    {
+                        "label": "Your first request",
+                        "url": "/theme-knowledge-directory"
+                    }
+                ]
+            },
+            {
+                "label": "Guides",
+                "children": [
+                    {
+                        "label": "Configuring webhooks",
+                        "url": "/theme-knowledge-detail"
+                    },
+                    {
+                        "label": "Rate limits",
+                        "url": "/theme-knowledge-detail#api-reference-parameter-table"
+                    },
+                    {
+                        "label": "Pagination",
+                        "url": "/theme-knowledge-detail#api-reference-parameter-table"
+                    }
+                ]
+            },
+            {
+                "label": "API reference",
+                "children": [
+                    {
+                        "label": "Endpoints",
+                        "url": "/theme-knowledge-detail#api-reference-parameter-table"
+                    },
+                    {
+                        "label": "Errors",
+                        "url": "/theme-knowledge-contact"
+                    }
+                ]
+            },
+            {
+                "label": "Changelog",
+                "url": "/theme-knowledge-cta#version-changelog-surfaces"
+            }
+        ]
+    },
+    "detail: in-article-toc-scroll-spy": {
+        "type": "in-article-toc-scroll-spy",
+        "variant": "rail",
+        "heading": "On this page",
+        "items": [
+            {
+                "label": "Security and migration notes",
+                "anchor": "callout-admonition-system"
+            },
+            {
+                "label": "Webhook delivery parameters",
+                "anchor": "api-reference-parameter-table"
+            }
+        ]
+    },
+    "detail: callout-admonition-system": {
+        "type": "callout-admonition-system",
+        "variant": "block",
+        "admonitions": [
+            {
+                "kind": "warning",
+                "body": "Webhook payloads are signed with your workspace secret. Always verify the signature before trusting the payload body."
+            },
+            {
+                "kind": "danger",
+                "body": "As of v4.2.0, the payload nests `data` under `event`. Code written against v4.1 or earlier will read the wrong path until updated."
+            },
+            {
+                "kind": "tip",
+                "body": "Use the replay button in the endpoint dashboard to resend any delivery from the last 30 days without changing its payload."
+            }
+        ]
+    },
+    "detail: api-reference-parameter-table": {
+        "type": "api-reference-parameter-table",
+        "variant": "table",
+        "heading": "Webhook delivery parameters",
+        "summary": "Every field the delivered payload carries, in delivery order.",
+        "parameters": [
+            {
+                "name": "event.type",
+                "type": "string",
+                "required": true,
+                "description": "The event name, e.g. \"page.published\" or \"comment.created\"."
+            },
+            {
+                "name": "event.data",
+                "type": "object",
+                "required": true,
+                "description": "The event payload body, shaped per event type."
+            },
+            {
+                "name": "event.occurred_at",
+                "type": "string (ISO 8601)",
+                "required": true,
+                "description": "When the event occurred on the server, not when it was delivered."
+            },
+            {
+                "name": "signature",
+                "type": "string",
+                "required": true,
+                "description": "HMAC-SHA256 signature of the raw request body, using your endpoint's signing secret."
+            },
+            {
+                "name": "delivery_id",
+                "type": "string",
+                "required": false,
+                "description": "A unique id for this delivery attempt, useful for de-duplicating retries."
+            }
+        ],
+        "codeSample": "{\n  \"event\": {\n    \"type\": \"page.published\",\n    \"data\": { \"id\": \"pg_492\", \"slug\": \"webhooks\" },\n    \"occurred_at\": \"2026-06-30T09:12:00Z\"\n  },\n  \"signature\": \"sha256=…\",\n  \"delivery_id\": \"dlv_88f1\"\n}"
+    },
+    "detail: feedback-footer": {
+        "type": "feedback-footer",
+        "variant": "survey",
+        "heading": "Was this page helpful?",
+        "reasons": [
+            {
+                "label": "Missing an example"
+            },
+            {
+                "label": "Out of date"
+            },
+            {
+                "label": "Hard to follow"
+            }
+        ],
+        "knowledge_base_collection": "guides",
+        "knowledge_base_article": "configuring-webhooks"
+    },
+    "empty: search-spotlight-hero": {
+        "type": "search-spotlight-hero",
+        "variant": "full",
+        "eyebrow": "Documentation",
+        "heading": "No pages match that search",
+        "summary": "Try a broader term, or start from the doc tree instead.",
+        "searchAction": "#search",
+        "searchProvided": false,
+        "quickLinks": [
+            {
+                "tag": "Guide",
+                "label": "Getting started",
+                "url": "/theme-knowledge-directory"
+            },
+            {
+                "tag": "Guide",
+                "label": "Authentication",
+                "url": "/theme-knowledge-directory"
+            },
+            {
+                "tag": "API",
+                "label": "Endpoint reference",
+                "url": "/theme-knowledge-detail#api-reference-parameter-table"
+            }
+        ]
+    },
+    "not-found: search-spotlight-hero": {
+        "type": "search-spotlight-hero",
+        "variant": "compact",
+        "eyebrow": "Documentation",
+        "heading": "This page moved or never existed",
+        "summary": "Search the docs, or head back to the guide library.",
+        "searchAction": "#search",
+        "searchProvided": false,
+        "quickLinks": [
+            {
+                "tag": "Guide",
+                "label": "Getting started",
+                "url": "/theme-knowledge-directory"
+            },
+            {
+                "tag": "Changelog",
+                "label": "Full release history",
+                "url": "/theme-knowledge-cta#version-changelog-surfaces"
+            }
+        ]
+    },
+    "cta: version-changelog-surfaces": {
+        "type": "version-changelog-surfaces",
+        "variant": "timeline",
+        "heading": "What changed in v4.2",
+        "summary": "The newest release, with the breaking change first.",
+        "entries": [
+            {
+                "version": "v4.2.0",
+                "changeType": "breaking",
+                "title": "Webhook payloads now nest `data` under `event`",
+                "summary": "Update any signature-verification code that reads the payload root directly. See the full migration note in the webhooks guide."
+            },
+            {
+                "version": "v4.2.0",
+                "changeType": "minor",
+                "title": "Added response-time badges to the endpoint reference",
+                "summary": "Every endpoint in the API reference now shows a typical response-time badge alongside its parameters."
+            },
+            {
+                "version": "v4.2.0",
+                "changeType": "patch",
+                "title": "Fixed inconsistent code-sample copy formatting",
+                "summary": "Copied code samples no longer include the surrounding line numbers."
+            }
+        ]
+    }
+}

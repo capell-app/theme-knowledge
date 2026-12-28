@@ -10,43 +10,38 @@ use Capell\FoundationTheme\Actions\BuildThemeDemoFormSectionAction;
 use Capell\FoundationTheme\Contracts\ProvidesThemeDemoContent;
 use Capell\FoundationTheme\Enums\FoundationSectionWidgetComponentEnum;
 use Capell\FoundationTheme\Support\Demo\ThemeDemoPageDefinition;
+use Capell\LayoutBuilder\Enums\WidgetComponentEnum as LayoutWidgetComponentEnum;
+use Capell\ThemeKnowledge\Actions\SeedKnowledgeDemoSectionsAction;
 use Capell\ThemeKnowledge\Enums\WidgetComponentEnum;
 use Capell\ThemeKnowledge\Support\FormBuilderAvailability;
+use Carbon\CarbonImmutable;
 use InvalidArgumentException;
 use Override;
 
 /**
- * Complete, vertical-authentic demo content for the Knowledge theme —
- * "Fieldnote Knowledge", a fictional documentation/knowledge-base platform for
- * developer tools.
+ * The help pages of "Wayside Vans", an invented campervan hire firm with two depots.
  *
- * Knowledge is layout-native (see `KnowledgeThemeServiceProvider`): it
- * registers no `ThemeRenderer` or section renderers, so every surface seeds
- * layout-builder `containers` (a `main` container carrying the shared
- * `page-content` widget plus this surface's bespoke Knowledge widget
- * instances) instead of a legacy `render_data['sections']` list — mirrors
- * `Capell\ThemePlatform\Support\Demo\PlatformDemoContent` exactly.
+ * The home page asks where the visitor is: before, during or after the trip. Every link on it leads to a guide with
+ * its full text, see {@see KnowledgeDemoGuides}. One of them is a long technical article, because the theme is for
+ * manuals and API documentation as well.
  *
- * Differentiation note (programme doc, §E "Five-way conversion
- * differentiation"): Knowledge's copy is deliberately calm — minimized
- * CTAs, scanability, and a serif-option body — never platform's dense
- * mono-labelled SaaS urgency, business's state-driven green/amber/red
- * urgency, or events's poster-bold countdown FOMO. The get-started surface
- * pairs release context with direct actions into the guide library.
+ * The theme is layout-native, so every page is a set of layout containers with widgets. The shared sections on the home
+ * page (quote, steps, questions, depots) hold their words as sections and translations, which
+ * {@see SeedKnowledgeDemoSectionsAction} adds after the pages.
  */
 final class KnowledgeDemoContent implements ProvidesThemeDemoContent
 {
-    private const string BRAND = 'Fieldnote Knowledge';
+    private const string BRAND = 'Wayside Vans';
 
     private const string DIRECTORY_URL = '/theme-knowledge-directory';
 
-    private const string DETAIL_URL = '/theme-knowledge-detail';
+    private const string BOOKING_URL = '/theme-knowledge-cta';
 
     private const string CONTACT_URL = '/theme-knowledge-contact';
 
-    private const string CHANGELOG_URL = '/theme-knowledge-cta';
+    private const string PHONE = '01632 960 733';
 
-    private const string SUPPORT_EMAIL = 'docs@fieldnote-docs.example';
+    private const string EMAIL = 'help@waysidevans.example';
 
     /**
      * @return array<int, ThemeDemoPageDefinition>
@@ -54,259 +49,95 @@ final class KnowledgeDemoContent implements ProvidesThemeDemoContent
     #[Override]
     public function definitions(string $themeKey, string $themeName, string $baseUrl): array
     {
-        $homepage = $this->homepage($themeKey);
-        $directory = $this->directory($themeKey);
+        $homepage = $this->page($themeKey, 'homepage', 'Home', 'Campervan help, sorted by where you are in the trip', 'What to do before, during and after a trip in one of our vans.', '', KnowledgeDemoGuides::FIRST_SCREEN, type: PageTypeEnum::Home, layout: LayoutEnum::Home);
 
         return [
             $homepage,
-            $directory,
-            $this->detail($themeKey),
-            $this->contact($themeKey),
-            $this->empty($themeKey),
-            $this->notFound($themeKey),
-            $this->cta($themeKey),
+            $this->page($themeKey, 'directory', 'Guides', 'Van guides', 'Every guide we have written for people who hire one of our vans, with the day somebody last checked it.', '', 'woods', layout: LayoutEnum::Results),
+            ...array_map(fn (array $guide): ThemeDemoPageDefinition => $this->page($themeKey, $guide['surface'], $guide['title'], $guide['title'], $guide['summary'], $guide['text'], $guide['picture']), KnowledgeDemoGuides::all()),
+            $this->page($themeKey, 'contact', 'Depots', 'Come and ask at a depot', 'Two depots, one phone number, and a form for questions that can wait until tomorrow.', $this->depotText(), 'dawn', sections: [$this->contactSplitSection($themeKey)], layout: LayoutEnum::System),
+            $this->page($themeKey, 'empty', 'No results', 'No guide matches those words', 'Try one plain word, such as stove or deposit. You can also open the full list of guides.', '', 'night'),
+            $this->page($themeKey, 'not-found', 'Page not found', 'This page has moved on', 'The address is old or was typed wrong. The guides are all still here.', '', 'night', type: PageTypeEnum::NotFound, layout: LayoutEnum::System),
+            $this->page($themeKey, 'cta', 'Find my booking', 'Find my booking', 'Your booking number is at the top of the email we sent when you booked. It starts with a W.', $this->bookingText(), 'woods'),
             $homepage->forSurface(
                 surface: 'landing',
-                name: self::BRAND . ' Library Landing',
-                title: 'Explore the guide library — ' . self::BRAND,
+                name: self::BRAND . ' Trip help',
+                title: 'Help for every part of the trip',
                 slug: 'theme-' . $themeKey . '-landing',
-                renderDataOverrides: ['summary' => 'A search-first landing page for guides, API references, and changelogs.'],
+                renderDataOverrides: ['summary' => 'What to do before, during and after a trip in one of our vans.'],
                 layout: LayoutEnum::Default,
             ),
-            $directory->forSurface(
-                surface: 'search',
-                name: self::BRAND . ' Search Results',
-                title: 'Search results for webhooks — ' . self::BRAND,
-                slug: 'theme-' . $themeKey . '-search',
-                renderDataOverrides: ['summary' => 'Guide and article results matching webhooks.'],
-                layout: LayoutEnum::Results,
-            ),
+            $this->page($themeKey, 'search', 'Search results', 'What we found', 'Pages of this site, the newest first.', '', KnowledgeDemoGuides::FIRST_SCREEN, layout: LayoutEnum::Results),
         ];
     }
 
-    private function homepage(string $themeKey): ThemeDemoPageDefinition
+    /** @param  list<array<string, mixed>>  $sections */
+    private function page(string $themeKey, string $surface, string $name, string $title, string $summary, string $content, string $picture, array $sections = [], PageTypeEnum $type = PageTypeEnum::Default, LayoutEnum $layout = LayoutEnum::Default): ThemeDemoPageDefinition
     {
         return new ThemeDemoPageDefinition(
-            surface: 'homepage',
-            name: self::BRAND . ' Home',
-            title: self::BRAND . ' — Documentation that reads like a well-kept field notebook',
-            slug: 'theme-' . $themeKey,
-            content: $this->prose(
-                'Documentation your team actually reads',
-                'Fieldnote Knowledge turns a scattered wiki into a scannable reference: a doc tree, a real search box, versioned changelogs, and an API reference that copies cleanly into your editor.',
-            ),
+            surface: $surface,
+            name: self::BRAND . ' ' . $name,
+            title: $title,
+            slug: 'theme-' . $themeKey . match ($surface) {
+                'homepage' => '',
+                'not-found' => '-404',
+                default => '-' . $surface,
+            },
+            content: $content,
             renderData: [
-                'summary' => 'Fieldnote Knowledge is a documentation and knowledge-base platform built for scanability — a doc-tree sidebar, in-article contents, search-first landing, and a clean API reference.',
+                'summary' => $summary,
+                // Without a picture of its own, a page carries the first screen.
+                ...($picture === KnowledgeDemoGuides::FIRST_SCREEN ? [] : ['page_image' => 'roadside/' . $picture . '-1']),
                 'navigation' => $this->navigation($themeKey),
                 'footer' => $this->footer($themeKey),
+                ...($sections === [] ? [] : ['sections' => $sections]),
             ],
-            type: PageTypeEnum::Home,
-            layout: LayoutEnum::Home,
-            containers: $this->containers('homepage', $themeKey),
-            widgets: $this->widgets('homepage', $themeKey),
-        );
-    }
-
-    private function directory(string $themeKey): ThemeDemoPageDefinition
-    {
-        return new ThemeDemoPageDefinition(
-            surface: 'directory',
-            name: self::BRAND . ' Guides',
-            title: 'Guides — ' . self::BRAND,
-            slug: 'theme-' . $themeKey . '-directory',
-            content: $this->prose(
-                'Every guide, organised the way you actually look for it',
-                'Browse the Fieldnote Knowledge guide library by product area, or jump straight to the API reference and the version changelog.',
-            ),
-            renderData: [
-                'summary' => 'The full Fieldnote Knowledge guide index: onboarding, the API reference, and every release note in one scannable directory.',
-                'navigation' => $this->navigation($themeKey),
-                'footer' => $this->footer($themeKey),
-            ],
-            layout: LayoutEnum::Results,
-            containers: $this->containers('directory', $themeKey),
-            widgets: $this->widgets('directory', $themeKey),
-        );
-    }
-
-    private function detail(string $themeKey): ThemeDemoPageDefinition
-    {
-        return new ThemeDemoPageDefinition(
-            surface: 'detail',
-            name: self::BRAND . ' Webhooks Guide',
-            title: 'Configuring webhooks — ' . self::BRAND,
-            slug: 'theme-' . $themeKey . '-detail',
-            content: $this->prose(
-                'Configuring webhooks',
-                'How to register an endpoint, verify the signing secret, and replay a failed delivery — with the full payload parameter reference alongside the article.',
-            ),
-            renderData: [
-                'summary' => 'A worked example doc page: webhook configuration with an in-article table of contents, admonitions, and the endpoint parameter reference.',
-                'navigation' => $this->navigation($themeKey),
-                'footer' => $this->footer($themeKey),
-            ],
-            containers: $this->containers('detail', $themeKey),
-            widgets: $this->widgets('detail', $themeKey),
-        );
-    }
-
-    private function contact(string $themeKey): ThemeDemoPageDefinition
-    {
-        return new ThemeDemoPageDefinition(
-            surface: 'contact',
-            name: self::BRAND . ' Support',
-            title: 'Ask the docs team — ' . self::BRAND,
-            slug: 'theme-' . $themeKey . '-contact',
-            content: $this->prose(
-                "Can't find it in the docs?",
-                'Send the docs team a question and we will either point you to the right page or write the page that is missing.',
-            ),
-            renderData: [
-                'summary' => "A quiet support surface for questions the docs don't yet answer, plus the same search box every other Fieldnote Knowledge page carries.",
-                'navigation' => $this->navigation($themeKey),
-                'footer' => $this->footer($themeKey),
-                'sections' => [$this->contactSplitSection($themeKey)],
-            ],
-            layout: LayoutEnum::System,
-            containers: $this->containers('contact', $themeKey),
-            widgets: $this->widgets('contact', $themeKey),
-        );
-    }
-
-    private function empty(string $themeKey): ThemeDemoPageDefinition
-    {
-        return new ThemeDemoPageDefinition(
-            surface: 'empty',
-            name: self::BRAND . ' No Results',
-            title: 'No matching pages — ' . self::BRAND,
-            slug: 'theme-' . $themeKey . '-empty',
-            content: $this->prose(
-                'No pages match that search',
-                'Nothing in the guide library matched that query yet. Try a broader term, or browse the doc tree instead.',
-            ),
-            renderData: [
-                'summary' => 'A graceful empty search-results state that still surfaces the doc tree and the most popular guides.',
-                'navigation' => $this->navigation($themeKey),
-                'footer' => $this->footer($themeKey),
-            ],
-            containers: $this->containers('empty', $themeKey),
-            widgets: $this->widgets('empty', $themeKey),
-        );
-    }
-
-    private function notFound(string $themeKey): ThemeDemoPageDefinition
-    {
-        return new ThemeDemoPageDefinition(
-            surface: 'not-found',
-            name: self::BRAND . ' 404',
-            title: 'Page not found — ' . self::BRAND,
-            slug: 'theme-' . $themeKey . '-404',
-            content: $this->prose(
-                'This page moved or never existed',
-                'The link is out of date. Search the docs, or head back to the guide library.',
-            ),
-            renderData: [
-                'summary' => 'A quiet not-found page that routes visitors back into search rather than a hard sales pitch.',
-                'navigation' => $this->navigation($themeKey),
-                'footer' => $this->footer($themeKey),
-            ],
-            type: PageTypeEnum::NotFound,
-            layout: LayoutEnum::System,
-            containers: $this->containers('not-found', $themeKey),
-            widgets: $this->widgets('not-found', $themeKey),
-        );
-    }
-
-    private function cta(string $themeKey): ThemeDemoPageDefinition
-    {
-        return new ThemeDemoPageDefinition(
-            surface: 'cta',
-            name: self::BRAND . ' Latest Release',
-            title: 'Get started with v4.2 — ' . self::BRAND,
-            slug: 'theme-' . $themeKey . '-cta',
-            content: $this->prose(
-                'What changed in this release',
-                "A focused look at the newest version's breaking change, the minor additions, and where to read the full migration note.",
-            ),
-            renderData: [
-                'summary' => 'A focused version-changelog surface highlighting the newest release, with the breaking change flagged distinctly from minor and patch entries.',
-                'navigation' => $this->navigation($themeKey),
-                'footer' => $this->footer($themeKey),
-            ],
-            containers: $this->containers('cta', $themeKey),
-            widgets: $this->widgets('cta', $themeKey),
+            type: $type,
+            layout: $layout,
+            containers: $this->containers($surface, $themeKey),
+            widgets: $this->widgets($surface, $themeKey),
         );
     }
 
     /**
-     * The layout-builder container payload for a Knowledge demo surface:
-     * A `main` container carries page content and article widgets. The
-     * doc-tree widget is placed in Knowledge's scoped `docs-sidebar` area
-     * so canonical demo pages prove the advertised two-column contract.
+     * The layout containers of a page: its widgets in the `main` container, and the menu of guides in the theme's own
+     * `docs-sidebar` area.
      *
      * @return array<string, array<string, mixed>>
      */
     private function containers(string $surface, string $themeKey): array
     {
-        $pageContentWidget = ['widget_key' => 'page-content', 'occurrence' => 1];
-        $widgets = $surface === 'contact' ? [] : [$pageContentWidget];
+        // Every page here opens with a widget that carries the page's only main heading, so its text follows without one.
+        $pageContent = ['widget_key' => 'page-content', 'occurrence' => 1, 'meta' => ['page_content' => ['content']]];
+        $widgets = [];
         $sidebarWidgets = [];
 
         foreach ($this->bespokeWidgetsForSurface($surface, $themeKey) as $bespokeWidget) {
-            $widgetReference = [
-                'widget_key' => $bespokeWidget['key'],
-                'occurrence' => 1,
-            ];
+            $reference = ['widget_key' => $bespokeWidget['key'], 'occurrence' => 1];
 
             if ($bespokeWidget['component'] === WidgetComponentEnum::DocTreeSidebar->value) {
-                $sidebarWidgets[] = $widgetReference;
+                $sidebarWidgets[] = $reference;
 
                 continue;
             }
 
-            $widgets[] = $widgetReference;
-
-            if (
-                $surface === 'homepage'
-                && $bespokeWidget['component'] === WidgetComponentEnum::SearchSpotlightHero->value
-                && ($bespokeWidget['meta']['variant'] ?? null) !== 'compact'
-            ) {
-                // The full search hero owns the page's only h1: keep the portable
-                // copy after it, without repeating the page title.
-                $widgets = array_values(array_filter($widgets, static fn (array $widget): bool => $widget !== $pageContentWidget));
-                $widgets[] = [
-                    'widget_key' => 'page-content',
-                    'occurrence' => 1,
-                    'meta' => ['page_content' => ['content']],
-                ];
-            }
-
-            if ($surface === 'contact' && $bespokeWidget['component'] === FoundationSectionWidgetComponentEnum::ContactSplit->value) {
-                $widgets[] = $pageContentWidget;
-            }
+            $widgets[] = $reference;
         }
 
-        $containers = [
-            'header' => [
-                'meta' => ['navigation' => $this->navigation($themeKey)],
-                'widgets' => [],
-            ],
-            'main' => [
-                'meta' => ['html_class' => 'rr-shell'],
-                'widgets' => $widgets,
-            ],
-        ];
+        // The text stands under the title, and under the list of its headings where there is one.
+        $place = $surface === 'detail' ? 2 : 1;
 
-        if ($sidebarWidgets !== []) {
-            $containers['docs-sidebar'] = ['widgets' => $sidebarWidgets];
+        // Core puts its own words on an error page without any, and the opening has said it already.
+        if ($surface !== 'not-found') {
+            array_splice($widgets, $place, 0, [$pageContent]);
         }
 
-        $containers['footer'] = [
-            'meta' => ['footer' => $this->footer($themeKey)],
-            'widgets' => [],
+        return [
+            'header' => ['meta' => ['navigation' => $this->navigation($themeKey)], 'widgets' => []],
+            'main' => ['meta' => ['html_class' => 'rr-shell'], 'widgets' => $widgets],
+            ...($sidebarWidgets === [] ? [] : ['docs-sidebar' => ['widgets' => $sidebarWidgets]]),
+            'footer' => ['meta' => ['footer' => $this->footer($themeKey)], 'widgets' => []],
         ];
-
-        return $containers;
     }
 
     /**
@@ -387,214 +218,218 @@ final class KnowledgeDemoContent implements ProvidesThemeDemoContent
             'api-reference-parameter-table' => WidgetComponentEnum::ApiReferenceParameterTable->value,
             'callout-admonition-system' => WidgetComponentEnum::CalloutAdmonitionSystem->value,
             'feedback-footer' => WidgetComponentEnum::FeedbackFooter->value,
+            'picture-links' => WidgetComponentEnum::PictureLinks->value,
+            'testimonials' => LayoutWidgetComponentEnum::ApTestimonials->value,
+            'process-steps' => LayoutWidgetComponentEnum::ApProcessSteps->value,
+            'faq-section' => LayoutWidgetComponentEnum::ApFaqSection->value,
+            'default' => LayoutWidgetComponentEnum::Default->value,
             default => throw new InvalidArgumentException("Unknown Knowledge widget type [{$type}]."),
         };
     }
 
     /**
-     * Ordered `[widgetType => meta]` map per surface — the single source of
-     * truth {@see bespokeWidgetsForSurface()} turns into keyed widget
-     * instances. Each surface below is intentionally individual copy for
-     * Fieldnote Knowledge, not a repeated skeleton.
+     * The widgets of each page in order, by type: the one source for the containers and the widgets above.
      *
      * @return array<string, array<string, mixed>>
      */
     private function surfaceWidgetMeta(string $surface, string $themeKey): array
     {
+        foreach (KnowledgeDemoGuides::all() as $guide) {
+            if ($guide['surface'] === $surface) {
+                return $this->guideWidgets($guide);
+            }
+        }
+
         return match ($surface) {
             'homepage' => [
-                'search-spotlight-hero' => $this->searchSpotlightHero(
-                    variant: 'full',
-                    heading: 'Find what you need, fast',
-                    summary: 'Search the whole Fieldnote Knowledge library, or jump straight into the guide, API reference, or changelog you were already looking for.',
-                    quickLinks: [
-                        ['tag' => 'Guide', 'label' => 'Getting started with Fieldnote Knowledge', 'url' => self::DIRECTORY_URL],
-                        ['tag' => 'Guide', 'label' => 'Configuring webhooks', 'url' => self::DETAIL_URL],
-                        ['tag' => 'API', 'label' => 'Endpoint reference', 'url' => self::DETAIL_URL . '#api-reference-parameter-table'],
-                        ['tag' => 'Changelog', 'label' => 'What changed in v4.2', 'url' => self::CHANGELOG_URL . '#version-changelog-surfaces'],
-                    ],
-                    artefact: [
-                        'label' => 'Create a webhook',
-                        'lines' => [
-                            'POST /v4/webhooks',
-                            '{',
-                            '  "url": "https://example.com/hooks/fieldnote",',
-                            '  "events": ["page.published", "page.archived"]',
-                            '}',
-                            '',
-                            '201 Created',
-                            '{ "id": "wh_2f81", "status": "active" }',
-                        ],
-                    ],
-                    tree: $this->docTree(),
-                ),
-                'callout-admonition-system' => $this->calloutAdmonitionSystem(
-                    variant: 'block',
-                    admonitions: [
-                        ['kind' => 'tip', 'body' => 'Search accepts partial matches, so "webhook" finds "Configuring webhooks" and "Webhook signing secrets" alike.'],
-                        ['kind' => 'note', 'body' => 'Every guide below is versioned — switch the version selector in the guide itself to read docs for an older release.'],
-                    ],
-                ),
-                'version-changelog-surfaces' => $this->versionChangelogSurfaces(
-                    variant: 'rows',
-                    heading: 'Recent releases',
-                    summary: 'The last few entries from the full changelog — breaking changes are always flagged before minor and patch notes.',
-                    entries: [
-                        ['version' => 'v4.2.0', 'changeType' => 'breaking', 'title' => 'Webhook payloads now nest `data` under `event`', 'summary' => 'Update any signature-verification code that reads the payload root directly.'],
-                        ['version' => 'v4.1.0', 'changeType' => 'minor', 'title' => 'Added the endpoint parameter reference', 'summary' => 'Every documented endpoint now lists its parameters with type badges and copyable request samples.'],
-                        ['version' => 'v4.0.3', 'changeType' => 'patch', 'title' => 'Fixed a broken anchor link in the onboarding guide', 'summary' => 'The "Next steps" link at the bottom of the getting-started guide now resolves correctly.'],
-                    ],
-                ),
+                'search-spotlight-hero' => ['variant' => 'full', 'heading' => 'Campervan help, sorted by where you are in the trip'],
+                'picture-links' => ['items' => $this->doors()],
+                'callout-admonition-system' => $this->phoneBand('Broken down or locked out? Ring now, day or night', "Have the van's name ready. It is painted on the driver's door."),
+                'testimonials' => ['columns' => 1],
+                'process-steps' => ['background_position' => 'bottom'],
+                'faq-section' => [],
+                'default' => ['background_image' => KnowledgeDemoGuides::picture('dawn')],
             ],
             'directory' => [
-                'search-spotlight-hero' => $this->searchSpotlightHero(
-                    variant: 'compact',
-                    heading: 'Browse every guide',
-                    summary: 'Search across guides, the API reference, and the changelog.',
-                    quickLinks: [
-                        ['tag' => 'Guide', 'label' => 'Getting started', 'url' => self::DIRECTORY_URL],
-                        ['tag' => 'Guide', 'label' => 'Authentication', 'url' => self::DIRECTORY_URL],
-                        ['tag' => 'Guide', 'label' => 'Configuring webhooks', 'url' => self::DETAIL_URL],
-                        ['tag' => 'API', 'label' => 'Endpoint reference', 'url' => self::DETAIL_URL . '#api-reference-parameter-table'],
-                        ['tag' => 'API', 'label' => 'Rate limits', 'url' => self::DETAIL_URL . '#api-reference-parameter-table'],
-                        ['tag' => 'Changelog', 'label' => 'Full release history', 'url' => self::CHANGELOG_URL . '#version-changelog-surfaces'],
-                    ],
-                ),
-                'content-listing' => [
-                    'type' => 'content-listing',
-                    'heading' => 'Guide results',
-                    'summary' => 'Browse the guide and article index.',
-                    'per_page' => 3,
-                    'items' => [],
+                'search-spotlight-hero' => ['variant' => 'article', 'summary' => 'Every guide we have written for people who hire one of our vans, with the day somebody last checked it.'],
+                'version-changelog-surfaces' => [
+                    'variant' => 'rows',
+                    'heading' => 'All guides, the newest check first',
+                    'entries' => $this->guideRows(),
                 ],
-                'doc-tree-sidebar' => $this->docTreeSidebar(variant: 'flat-groups'),
-            ],
-            'detail' => [
-                'search-spotlight-hero' => $this->searchSpotlightHero(
-                    variant: 'compact',
-                    heading: 'Configuring webhooks',
-                    summary: 'How to register an endpoint, verify the signing secret, and replay a failed delivery.',
-                    quickLinks: [
-                        ['tag' => 'Guide', 'label' => 'Authentication', 'url' => self::DIRECTORY_URL],
-                        ['tag' => 'API', 'label' => 'Endpoint reference', 'url' => self::DETAIL_URL . '#api-reference-parameter-table'],
-                    ],
-                ),
-                'doc-tree-sidebar' => $this->docTreeSidebar(variant: 'nested', currentUrl: self::DETAIL_URL),
-                'in-article-toc-scroll-spy' => [
-                    'variant' => 'rail',
-                    'heading' => 'On this page',
-                    'items' => [
-                        ['label' => 'Search this guide', 'anchor' => 'search-spotlight-hero'],
-                        ['label' => 'Security and migration notes', 'anchor' => 'callout-admonition-system'],
-                        ['label' => 'Parameter reference', 'anchor' => 'api-reference-parameter-table'],
-                        ['label' => 'Share feedback', 'anchor' => 'feedback-footer'],
-                    ],
-                ],
-                'callout-admonition-system' => $this->calloutAdmonitionSystem(
-                    variant: 'block',
-                    admonitions: [
-                        ['kind' => 'warning', 'body' => 'Webhook payloads are signed with your workspace secret — always verify the signature before trusting the payload body.'],
-                        ['kind' => 'danger', 'body' => 'As of v4.2.0, the payload nests `data` under `event`. Code written against v4.1 or earlier will read the wrong path until updated.'],
-                        ['kind' => 'tip', 'body' => 'Use the replay button in the endpoint dashboard to resend any delivery from the last 30 days without changing its payload.'],
-                    ],
-                ),
-                'api-reference-parameter-table' => $this->apiReferenceParameterTable(
-                    variant: 'table',
-                    heading: 'Webhook delivery parameters',
-                    summary: 'Every field the delivered payload carries, in delivery order.',
-                    parameters: [
-                        ['name' => 'event.type', 'type' => 'string', 'required' => true, 'description' => 'The event name, e.g. "page.published" or "comment.created".'],
-                        ['name' => 'event.data', 'type' => 'object', 'required' => true, 'description' => 'The event payload body, shaped per event type.'],
-                        ['name' => 'event.occurred_at', 'type' => 'string (ISO 8601)', 'required' => true, 'description' => 'When the event occurred on the server, not when it was delivered.'],
-                        ['name' => 'signature', 'type' => 'string', 'required' => true, 'description' => "HMAC-SHA256 signature of the raw request body, using your endpoint's signing secret."],
-                        ['name' => 'delivery_id', 'type' => 'string', 'required' => false, 'description' => 'A unique id for this delivery attempt, useful for de-duplicating retries.'],
-                    ],
-                    codeSample: "{\n  \"event\": {\n    \"type\": \"page.published\",\n    \"data\": { \"id\": \"pg_492\", \"slug\": \"webhooks\" },\n    \"occurred_at\": \"2026-06-30T09:12:00Z\"\n  },\n  \"signature\": \"sha256=…\",\n  \"delivery_id\": \"dlv_88f1\"\n}",
-                ),
-                'feedback-footer' => $this->feedbackFooter(
-                    variant: 'survey',
-                    collectionSlug: 'guides',
-                    articleSlug: 'configuring-webhooks',
-                    reasons: [
-                        ['label' => 'Missing an example'],
-                        ['label' => 'Out of date'],
-                        ['label' => 'Hard to follow'],
-                    ],
-                ),
+                'callout-admonition-system' => $this->phoneBand('Not in the list? Ring us', 'Someone answers day and night while a van is out.'),
+                'doc-tree-sidebar' => $this->pageMenu('flat-groups'),
             ],
             'contact' => [
+                'search-spotlight-hero' => ['variant' => 'article', 'summary' => 'Two depots, one phone number, and a form for questions that can wait until tomorrow.'],
                 'contact-split' => $this->contactSplitSection($themeKey),
-                'search-spotlight-hero' => $this->searchSpotlightHero(
-                    variant: 'compact',
-                    heading: 'Ask the docs team',
-                    summary: 'Search first — most answers are already written down.',
-                    quickLinks: [
-                        ['tag' => 'Guide', 'label' => 'Getting started', 'url' => self::DIRECTORY_URL],
-                        ['tag' => 'API', 'label' => 'Endpoint reference', 'url' => self::DETAIL_URL . '#api-reference-parameter-table'],
-                    ],
-                ),
-                'callout-admonition-system' => $this->calloutAdmonitionSystem(
-                    variant: 'inline',
-                    admonitions: [
-                        ['kind' => 'note', 'body' => 'We read every message within one working day and reply from ' . self::SUPPORT_EMAIL . '.'],
-                    ],
-                ),
-                'feedback-footer' => $this->feedbackFooter(variant: 'simple'),
+                'callout-admonition-system' => $this->phoneBand('Stuck on the road? Do not write, ring', "Have the van's name ready. It is painted on the driver's door."),
             ],
             'empty' => [
-                'search-spotlight-hero' => $this->searchSpotlightHero(
-                    variant: 'full',
-                    heading: 'No pages match that search',
-                    summary: 'Try a broader term, or start from the doc tree instead.',
-                    quickLinks: [
-                        ['tag' => 'Guide', 'label' => 'Getting started', 'url' => self::DIRECTORY_URL],
-                        ['tag' => 'Guide', 'label' => 'Authentication', 'url' => self::DIRECTORY_URL],
-                        ['tag' => 'API', 'label' => 'Endpoint reference', 'url' => self::DETAIL_URL . '#api-reference-parameter-table'],
-                    ],
-                ),
-                'doc-tree-sidebar' => $this->docTreeSidebar(variant: 'nested'),
+                'search-spotlight-hero' => ['variant' => 'full', 'heading' => 'No guide matches those words', 'summary' => 'Try one plain word, such as stove or deposit. You can also open the full list of guides.'],
+                'picture-links' => ['items' => $this->doors()],
             ],
             'not-found' => [
-                'search-spotlight-hero' => $this->searchSpotlightHero(
-                    variant: 'compact',
-                    heading: 'This page moved or never existed',
-                    summary: 'Search the docs, or head back to the guide library.',
-                    quickLinks: [
-                        ['tag' => 'Guide', 'label' => 'Getting started', 'url' => self::DIRECTORY_URL],
-                        ['tag' => 'Changelog', 'label' => 'Full release history', 'url' => self::CHANGELOG_URL . '#version-changelog-surfaces'],
-                    ],
-                ),
+                'search-spotlight-hero' => ['variant' => 'full', 'heading' => 'This page has moved on', 'summary' => 'The address is old or was typed wrong. The guides are all still here.', 'quickLinks' => [['label' => 'All van guides', 'url' => self::DIRECTORY_URL], ['label' => 'Home', 'url' => '/theme-' . $themeKey]]],
+                'picture-links' => ['items' => $this->doors()],
             ],
             'cta' => [
+                'search-spotlight-hero' => ['variant' => 'article', 'summary' => 'Your booking number is at the top of the email we sent when you booked. It starts with a W.'],
                 'cta' => [
                     'type' => 'cta',
-                    'heading' => 'Start your v4.2 upgrade',
-                    'summary' => 'Read the webhook guide before updating your integration, or browse the guide library for your next step.',
+                    'heading' => 'Want to change something?',
+                    'summary' => 'Moving your dates is free until 14 days before you collect the van.',
                     'actions' => [
-                        ['label' => 'Read the webhook guide', 'url' => self::DETAIL_URL, 'style' => 'primary'],
+                        ['label' => 'Change or cancel your dates', 'url' => KnowledgeDemoGuides::url('change-dates'), 'style' => 'primary'],
                         ['label' => 'Browse all guides', 'url' => self::DIRECTORY_URL, 'style' => 'secondary'],
                     ],
                 ],
-                'version-changelog-surfaces' => $this->versionChangelogSurfaces(
-                    variant: 'timeline',
-                    heading: 'What changed in v4.2',
-                    summary: 'The newest release, with the breaking change first.',
-                    entries: [
-                        ['version' => 'v4.2.0', 'changeType' => 'breaking', 'title' => 'Webhook payloads now nest `data` under `event`', 'summary' => 'Update any signature-verification code that reads the payload root directly — see the full migration note in the webhooks guide.'],
-                        ['version' => 'v4.2.0', 'changeType' => 'minor', 'title' => 'Added response-time badges to the endpoint reference', 'summary' => 'Every endpoint in the API reference now shows a typical response-time badge alongside its parameters.'],
-                        ['version' => 'v4.2.0', 'changeType' => 'patch', 'title' => 'Fixed inconsistent code-sample copy formatting', 'summary' => 'Copied code samples no longer include the surrounding line numbers.'],
-                    ],
-                ),
-                'callout-admonition-system' => $this->calloutAdmonitionSystem(
-                    variant: 'block',
-                    admonitions: [
-                        ['kind' => 'danger', 'body' => "This is a breaking change. Read the webhooks guide's migration note before upgrading a production integration."],
-                    ],
-                ),
-                'feedback-footer' => $this->feedbackFooter(variant: 'simple'),
+            ],
+            'search' => [
+                'search-spotlight-hero' => ['variant' => 'full', 'heading' => 'What we found', 'quickLinks' => [['label' => 'All van guides', 'url' => self::DIRECTORY_URL], ['label' => 'Ask at a depot', 'url' => self::CONTACT_URL]]],
+                'content-listing' => [
+                    'type' => 'content-listing',
+                    'heading' => 'Pages of this site',
+                    'summary' => 'The newest first.',
+                    'per_page' => 6,
+                    'items' => [],
+                ],
             ],
             default => [],
         };
+    }
+
+    /**
+     * @param  array<string, mixed>  $guide
+     * @return array<string, array<string, mixed>>
+     */
+    private function guideWidgets(array $guide): array
+    {
+        $headings = [];
+
+        foreach (is_array($guide['headings']) ? $guide['headings'] : [] as $anchor => $label) {
+            $headings[] = ['label' => $label, 'anchor' => $anchor === 'words-and-answers' ? 'api-reference-parameter-table' : $anchor];
+        }
+
+        $widgets = [
+            'search-spotlight-hero' => ['variant' => 'article', 'summary' => $guide['summary'], 'checkedOn' => $guide['checked'], 'checkedBy' => $guide['checkedBy']],
+            'doc-tree-sidebar' => $this->pageMenu('nested'),
+        ];
+
+        if ($guide['surface'] !== 'detail') {
+            return $widgets;
+        }
+
+        return [
+            ...$widgets,
+            'in-article-toc-scroll-spy' => ['variant' => 'rail', 'heading' => 'On this page', 'items' => $headings],
+            'api-reference-parameter-table' => [
+                'variant' => 'table',
+                'heading' => 'Every word the van knows',
+                'summary' => 'Send one word in each message.',
+                'parameters' => [
+                    ['name' => 'BATTERY', 'type' => 'percent', 'required' => false, 'description' => 'What is left in the living battery, and what the heater will use tonight.'],
+                    ['name' => 'WATER', 'type' => 'percent', 'required' => false, 'description' => 'Clean water left, and how full the waste tank is.'],
+                    ['name' => 'GAS', 'type' => 'percent', 'required' => false, 'description' => 'What is left in the bottle, counted in kettles.'],
+                    ['name' => 'WHERE', 'type' => 'map link', 'required' => false, 'description' => 'Where the van is parked. Useful in a large field at night.'],
+                    ['name' => 'WARN', 'type' => 'word and number', 'required' => false, 'description' => 'Sends you a message once when water, gas or battery reaches the number.'],
+                ],
+                'codeSample' => "WARN WATER 20\nWARN GAS 15\nWARN BATTERY 40",
+            ],
+            'callout-admonition-system' => [
+                'variant' => 'block',
+                'admonitions' => [
+                    ['kind' => 'tip', 'body' => 'Send HELLO before you leave the depot. The van answers with its name, so you know that you saved the right number.'],
+                    ['kind' => 'warning', 'body' => 'Never send a message while you drive. Ask your passenger, or stop first.'],
+                ],
+            ],
+            'feedback-footer' => [
+                'variant' => 'survey',
+                'heading' => 'Did this help?',
+                'knowledge_base_collection' => 'guides',
+                'knowledge_base_article' => 'ask-the-van',
+                'reasons' => [['label' => 'Something is missing'], ['label' => 'It is out of date'], ['label' => 'Hard to follow']],
+            ],
+        ];
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function doors(): array
+    {
+        $door = static fn (string $heading, string $picture, string $alt, array $links, ?string $focus = null): array => [
+            'heading' => $heading,
+            'picture' => KnowledgeDemoGuides::picture($picture),
+            'pictureAlt' => $alt,
+            ...($focus === null ? [] : ['pictureFocus' => $focus]),
+            'links' => array_map(static fn (string $surface, string $label): array => ['label' => $label, 'url' => KnowledgeDemoGuides::url($surface)], array_keys($links), $links),
+        ];
+
+        return [
+            $door(KnowledgeDemoGuides::BEFORE, KnowledgeDemoGuides::FIRST_SCREEN, 'Blue campervan with a raised roof parked by the sea', ['what-to-bring' => 'What to bring, and what is in the van', 'second-driver' => 'Add a second driver', 'change-dates' => 'Change or cancel your dates']),
+            $door(KnowledgeDemoGuides::ON_THE_ROAD, 'stove', 'Camping stove with a pot of water over a blue flame', ['light-the-stove' => 'Light the stove', 'find-a-pitch' => 'Find a pitch tonight', 'empty-the-water-tank' => 'Empty the water tank']),
+            $door(KnowledgeDemoGuides::BRINGING_BACK, 'woods', 'Yellow campervan among autumn trees', ['how-clean-is-clean' => 'How clean is clean', 'running-late' => 'If you are running late', 'deposit' => 'Get your deposit back'], 'end'),
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private function phoneBand(string $heading, string $text): array
+    {
+        return ['variant' => 'phone', 'phone' => self::PHONE, 'heading' => $heading, 'text' => $text];
+    }
+
+    /** @return list<array<string, string>> */
+    private function guideRows(): array
+    {
+        $guides = KnowledgeDemoGuides::all();
+        usort($guides, static fn (array $one, array $other): int => strcmp($other['checked'], $one['checked']));
+
+        return array_map(static fn (array $guide): array => [
+            'version' => CarbonImmutable::parse($guide['checked'])->format('j F Y'),
+            'changeType' => 'none',
+            'title' => $guide['title'],
+            'summary' => $guide['summary'],
+            'url' => '/' . $guide['slug'],
+        ], $guides);
+    }
+
+    /** @return array<string, mixed> */
+    private function pageMenu(string $variant): array
+    {
+        $parts = [];
+
+        foreach (KnowledgeDemoGuides::all() as $guide) {
+            $parts[$guide['part']][] = ['label' => $guide['title'], 'url' => '/' . $guide['slug']];
+        }
+
+        return [
+            'variant' => $variant,
+            'heading' => 'Van guides',
+            'tree' => array_map(static fn (string $label, array $children): array => ['label' => $label, 'children' => $children], array_keys($parts), $parts),
+        ];
+    }
+
+    private function depotText(): string
+    {
+        return <<<'HTML'
+            <h2>Oban</h2>
+            <p>14 Harbour Road. Every day, 8am to 6pm. Park behind the building, where the vans stand.</p>
+            <h2>Penrith</h2>
+            <p>Unit 2, Station Yard. Friday to Monday, 8am to 6pm. It is four minutes on foot from the station.</p>
+            <p>Write to <a href="mailto:help@waysidevans.example">help@waysidevans.example</a>.</p>
+            HTML;
+    }
+
+    private function bookingText(): string
+    {
+        return <<<'HTML'
+            <ol>
+                <li>Search your email for <strong>Wayside Vans</strong>. The number looks like W-20417.</li>
+                <li>Cannot find it? Ring us on <a href="tel:01632960733">01632 960 733</a> and give the name of the driver and the day you collect the van.</li>
+                <li>Write the number down. The depot asks for it, and so does the breakdown service.</li>
+            </ol>
+            <h2>What your booking shows</h2>
+            <p>The van's name, the depot, the hour we expect you, who may drive, and what is still to pay. If any of it is wrong, tell us before the day itself.</p>
+            HTML;
     }
 
     /**
@@ -605,156 +440,34 @@ final class KnowledgeDemoContent implements ProvidesThemeDemoContent
         $section = [
             ...BuildThemeDemoFormSectionAction::run(
                 themeKey: $themeKey,
-                heading: 'Get in touch with the docs team',
-                summary: 'Send the question, page link, and context the documentation team needs to help.',
-                fallbackUrl: 'mailto:' . self::SUPPORT_EMAIL,
-                fallbackLabel: 'Email the docs team',
-                successMessage: 'Thanks — the docs team will reply with an answer or the right page.',
+                heading: 'Ask us something',
+                summary: 'Tell us your booking number if you have one.',
+                fallbackUrl: 'mailto:' . self::EMAIL,
+                fallbackLabel: 'Write to us',
+                successMessage: 'Thank you. We answer within one working day.',
             ),
             'type' => 'contact-split',
-            'address_lines' => [self::BRAND, 'Documentation team', 'London, United Kingdom'],
-            'latitude' => 51.5074,
-            'longitude' => -0.1278,
-            'map_label' => 'View the Fieldnote Knowledge documentation team on Google Maps',
+            'form_name' => 'Your question',
+            'form_description' => 'Please fill in every field.',
+            'fallback_message' => 'Write to ' . self::EMAIL . ' and we answer within one working day.',
+            'address_lines' => [self::BRAND, '14 Harbour Road', 'Oban'],
+            'opening_rows' => [
+                ['day' => 'Oban, every day', 'hours' => '8am to 6pm'],
+                ['day' => 'Penrith, Friday to Monday', 'hours' => '8am to 6pm'],
+            ],
+            'answer_time' => 'Within one working day.',
         ];
+
+        $fields = $section['fields'];
+        data_set($fields, '2.label', 'What is it about?');
+        data_set($fields, '2.options', ['before' => 'Before the trip', 'after' => 'After the trip', 'money' => 'Money and deposits', 'other' => 'Something else']);
+        $section['fields'] = $fields;
 
         if (! FormBuilderAvailability::check()) {
             unset($section['form_handle']);
         }
 
         return $section;
-    }
-
-    /**
-     * @param  list<array<string, mixed>>  $quickLinks
-     * @param  array<string, mixed>  $artefact
-     * @param  list<array<string, mixed>>  $tree
-     * @return array<string, mixed>
-     */
-    private function searchSpotlightHero(string $variant, string $heading, string $summary, array $quickLinks, array $artefact = [], array $tree = []): array
-    {
-        return [
-            ...($artefact !== [] ? ['artefact' => $artefact] : []),
-            ...($tree !== [] ? ['tree' => $tree, 'treeHeading' => 'Documentation', 'treeVariant' => 'nested'] : []),
-            'variant' => $variant,
-            'eyebrow' => 'Documentation',
-            'heading' => $heading,
-            'summary' => $summary,
-            'searchAction' => '#search',
-            'searchProvided' => false,
-            'quickLinks' => $quickLinks,
-        ];
-    }
-
-    /**
-     * @return list<array<string, mixed>>
-     */
-    private function docTree(): array
-    {
-        return [
-            [
-                'label' => 'Getting started',
-                'children' => [
-                    ['label' => 'Installation', 'url' => self::DIRECTORY_URL],
-                    ['label' => 'Authentication', 'url' => self::DIRECTORY_URL],
-                    ['label' => 'Your first request', 'url' => self::DIRECTORY_URL],
-                ],
-            ],
-            [
-                'label' => 'Guides',
-                'children' => [
-                    ['label' => 'Configuring webhooks', 'url' => self::DETAIL_URL],
-                    ['label' => 'Rate limits', 'url' => self::DETAIL_URL . '#api-reference-parameter-table'],
-                    ['label' => 'Pagination', 'url' => self::DETAIL_URL . '#api-reference-parameter-table'],
-                ],
-            ],
-            [
-                'label' => 'API reference',
-                'children' => [
-                    ['label' => 'Endpoints', 'url' => self::DETAIL_URL . '#api-reference-parameter-table'],
-                    ['label' => 'Errors', 'url' => self::CONTACT_URL],
-                ],
-            ],
-            ['label' => 'Changelog', 'url' => self::CHANGELOG_URL . '#version-changelog-surfaces'],
-        ];
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function docTreeSidebar(string $variant, ?string $currentUrl = null): array
-    {
-        return [
-            'variant' => $variant,
-            'heading' => 'Documentation',
-            'currentUrl' => $currentUrl ?? '',
-            'tree' => $this->docTree(),
-        ];
-    }
-
-    /**
-     * @param  list<array<string, mixed>>  $admonitions
-     * @return array<string, mixed>
-     */
-    private function calloutAdmonitionSystem(string $variant, array $admonitions): array
-    {
-        return [
-            'variant' => $variant,
-            'admonitions' => $admonitions,
-        ];
-    }
-
-    /**
-     * @param  list<array<string, mixed>>  $entries
-     * @return array<string, mixed>
-     */
-    private function versionChangelogSurfaces(string $variant, string $heading, string $summary, array $entries): array
-    {
-        return [
-            'variant' => $variant,
-            'heading' => $heading,
-            'summary' => $summary,
-            'entries' => $entries,
-        ];
-    }
-
-    /**
-     * @param  list<array<string, mixed>>  $parameters
-     * @return array<string, mixed>
-     */
-    private function apiReferenceParameterTable(string $variant, string $heading, string $summary, array $parameters, string $codeSample): array
-    {
-        return [
-            'variant' => $variant,
-            'heading' => $heading,
-            'summary' => $summary,
-            'parameters' => $parameters,
-            'codeSample' => $codeSample,
-        ];
-    }
-
-    /**
-     * @param  list<array<string, mixed>>  $reasons
-     * @return array<string, mixed>
-     */
-    private function feedbackFooter(
-        string $variant,
-        ?string $collectionSlug = null,
-        ?string $articleSlug = null,
-        array $reasons = [],
-    ): array {
-        $data = [
-            'variant' => $variant,
-            'heading' => 'Was this page helpful?',
-            'reasons' => $reasons,
-        ];
-
-        if ($collectionSlug !== null && $articleSlug !== null) {
-            $data['knowledge_base_collection'] = $collectionSlug;
-            $data['knowledge_base_article'] = $articleSlug;
-        }
-
-        return $data;
     }
 
     /**
@@ -767,14 +480,12 @@ final class KnowledgeDemoContent implements ProvidesThemeDemoContent
             'brandName' => self::BRAND,
             'homeUrl' => '/theme-' . $themeKey,
             'items' => [
-                ['label' => 'Guides', 'url' => '/theme-' . $themeKey . '-directory'],
-                ['label' => 'API reference', 'url' => '/theme-' . $themeKey . '-detail#api-reference-parameter-table'],
-                ['label' => 'Changelog', 'url' => '/theme-' . $themeKey . '-cta'],
-                ['label' => 'Support', 'url' => '/theme-' . $themeKey . '-contact'],
+                ['label' => 'Van guides', 'url' => self::DIRECTORY_URL],
+                ['label' => 'Text the van', 'url' => KnowledgeDemoGuides::url('detail')],
+                ['label' => 'Depots', 'url' => self::CONTACT_URL],
             ],
-            'ctaLabel' => 'Ask a question',
-            'ctaUrl' => '/theme-' . $themeKey . '-contact',
-            'consultationUrl' => '/theme-' . $themeKey . '-contact',
+            'ctaLabel' => 'Find my booking',
+            'ctaUrl' => self::BOOKING_URL,
         ];
     }
 
@@ -785,28 +496,27 @@ final class KnowledgeDemoContent implements ProvidesThemeDemoContent
     {
         $columns = [
             [
-                'heading' => 'Documentation',
-                'title' => 'Documentation',
+                'title' => 'Your trip',
                 'links' => [
-                    ['label' => 'Getting started', 'url' => '/theme-' . $themeKey . '-directory'],
-                    ['label' => 'API reference', 'url' => '/theme-' . $themeKey . '-detail#api-reference-parameter-table'],
-                    ['label' => 'Changelog', 'url' => '/theme-' . $themeKey . '-cta'],
+                    ['label' => KnowledgeDemoGuides::BEFORE, 'url' => KnowledgeDemoGuides::url('what-to-bring')],
+                    ['label' => KnowledgeDemoGuides::ON_THE_ROAD, 'url' => KnowledgeDemoGuides::url('light-the-stove')],
+                    ['label' => KnowledgeDemoGuides::BRINGING_BACK, 'url' => KnowledgeDemoGuides::url('how-clean-is-clean')],
                 ],
             ],
             [
-                'heading' => 'Product',
-                'title' => 'Product',
+                'title' => 'Help',
                 'links' => [
-                    ['label' => 'Webhooks guide', 'url' => '/theme-' . $themeKey . '-detail'],
-                    ['label' => 'Changelog', 'url' => '/theme-' . $themeKey . '-cta#version-changelog-surfaces'],
+                    ['label' => 'All van guides', 'url' => self::DIRECTORY_URL],
+                    ['label' => 'Text the van', 'url' => KnowledgeDemoGuides::url('detail')],
+                    ['label' => 'Find my booking', 'url' => self::BOOKING_URL],
                 ],
             ],
             [
-                'heading' => 'Support',
-                'title' => 'Support',
+                'title' => 'Contact',
                 'links' => [
-                    ['label' => 'Ask the docs team', 'url' => '/theme-' . $themeKey . '-contact'],
-                    ['label' => self::SUPPORT_EMAIL, 'url' => 'mailto:' . self::SUPPORT_EMAIL],
+                    ['label' => self::PHONE, 'url' => 'tel:01632960733'],
+                    ['label' => self::EMAIL, 'url' => 'mailto:' . self::EMAIL],
+                    ['label' => 'Oban and Penrith depots', 'url' => self::CONTACT_URL],
                 ],
             ],
         ];
@@ -814,14 +524,14 @@ final class KnowledgeDemoContent implements ProvidesThemeDemoContent
         return [
             'brand' => self::BRAND,
             'brandName' => self::BRAND,
-            'summary' => 'Fieldnote Knowledge — documentation and knowledge base for developer tools, built to be searched, not skimmed.',
+            'summary' => 'Nineteen campervans for hire from Oban and Penrith.',
+            'note' => '© 2026 ' . self::BRAND,
+            'legalLinks' => [
+                ['label' => 'Changing and cancelling', 'url' => KnowledgeDemoGuides::url('change-dates')],
+                ['label' => 'Your deposit', 'url' => KnowledgeDemoGuides::url('deposit')],
+            ],
             'items' => $columns,
             'columns' => $columns,
         ];
-    }
-
-    private function prose(string $heading, string $summary): string
-    {
-        return sprintf('<h2>%s</h2><p>%s</p>', e($heading), e($summary));
     }
 }

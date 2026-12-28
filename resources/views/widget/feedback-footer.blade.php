@@ -18,22 +18,21 @@
 {{--
     `feedback-footer` — "was this page helpful" style footer widget. A real
     Knowledge Base route produces a cache-safe POST form. Without that
-    route, the widget renders a clear integration note instead of dead
-    controls. It never reaches into any admin/editing surface.
+    route, the widget renders nothing. It never reaches into any admin/editing surface.
 
     Two variants:
     - `simple` (default): a single yes/no choice row.
     - `survey`: adds optional reason choices to the live feedback form.
 --}}
-<section
-    id="feedback-footer"
-    class="rr-shell rr-section"
->
-    <div class="rr-section-inner">
-        <div class="rr-feedback">
-            <h3>{{ $heading }}</h3>
+@if ($feedbackProvided)
+    <section
+        id="feedback-footer"
+        class="rr-shell rr-section rr-feedback-section"
+    >
+        <div class="rr-section-inner">
+            <div class="rr-feedback">
+                <h2 class="rr-toc-heading">{{ $heading }}</h2>
 
-            @if ($feedbackProvided)
                 {{-- The public endpoint is deliberately CSRF-exempt so this form remains safe in cached HTML. --}}
                 <form
                     method="post"
@@ -79,11 +78,7 @@
                         </button>
                     </div>
                 </form>
-            @else
-                <p class="rr-feedback-unavailable" role="note" data-feedback-unavailable>
-                    {{ __('capell-theme-knowledge::sections.feedback.unavailable') }}
-                </p>
-            @endif
+            </div>
         </div>
-    </div>
-</section>
+    </section>
+@endif

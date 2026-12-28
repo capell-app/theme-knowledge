@@ -19,13 +19,18 @@ final class KnowledgeDemoCommand extends Command
 
     public function handle(): int
     {
-        return InstallKnowledgeThemeDemoAction::run(new ThemeDemoInstallData(
+        $data = new ThemeDemoInstallData(
             siteNames: $this->parseCsvOption('sites'),
             languageCodes: $this->parseCsvOption('languages'),
             baseUrl: $this->resolveBaseUrl(),
             force: (bool) $this->option('force'),
             profile: $this->profileOption(),
-        ));
+        );
+        $result = InstallKnowledgeThemeDemoAction::run($data);
+
+        $this->tellWhatWasKept($data->kept);
+
+        return $result;
     }
 
     /** @return array<int, string> */

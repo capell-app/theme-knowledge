@@ -22,10 +22,16 @@ Theme Knowledge is an **Available** Capell theme in the **Capell Themes** produc
 - `Capell\ThemeKnowledge\KnowledgeThemeServiceProvider`
 - `Capell\ThemeKnowledge\Providers\ConsoleServiceProvider`
 
+### Filament classes
+
+- `KnowledgeWidgetContentExtender`
+- `StoredContent`
+
 ### Actions
 
 - `InstallKnowledgeThemeDemoAction`
 - `ResolveKnowledgeBaseIntegrationAction`
+- `SeedKnowledgeDemoSectionsAction`
 
 ### Data objects
 
@@ -51,12 +57,14 @@ Theme Knowledge is an **Available** Capell theme in the **Capell Themes** produc
 
 - `packages/theme-knowledge/resources/views/footer.blade.php`
 - `packages/theme-knowledge/resources/views/header/index.blade.php`
+- `packages/theme-knowledge/resources/views/partials/doc-tree-nodes.blade.php`
 - `packages/theme-knowledge/resources/views/partials/doc-tree.blade.php`
 - `packages/theme-knowledge/resources/views/widget/api-reference-parameter-table.blade.php`
 - `packages/theme-knowledge/resources/views/widget/callout-admonition-system.blade.php`
 - `packages/theme-knowledge/resources/views/widget/doc-tree-sidebar.blade.php`
 - `packages/theme-knowledge/resources/views/widget/feedback-footer.blade.php`
 - `packages/theme-knowledge/resources/views/widget/in-article-toc-scroll-spy.blade.php`
+- `packages/theme-knowledge/resources/views/widget/picture-links.blade.php`
 - `packages/theme-knowledge/resources/views/widget/search-spotlight-hero.blade.php`
 - `packages/theme-knowledge/resources/views/widget/version-changelog-surfaces.blade.php`
 

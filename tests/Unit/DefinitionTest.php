@@ -54,11 +54,13 @@ it('uses the shared contact split with an honest optional form path', function (
 
     expect($contact)->toBeInstanceOf(ThemeDemoPageDefinition::class)
         ->and($contact?->bespokeWidgetComponentKeys())->toContain(FoundationSectionWidgetComponentEnum::ContactSplit->value)
-        ->and(data_get($contact?->containers, 'main.widgets.0.widget_key'))->toStartWith('docs-contact-split-contact-')
+        ->and(array_column((array) data_get($contact?->containers, 'main.widgets'), 'widget_key'))->toContain('docs-contact-split-contact-1')
         ->and(data_get($contact?->containers, 'main.widgets.1.widget_key'))->toBe('page-content')
         ->and(data_get($contactSplit, 'form_handle'))->toBeNull()
         ->and(data_get($contactSplit, 'fields'))->toHaveCount(4)
-        ->and(data_get($contactSplit, 'address_lines'))->toContain('Fieldnote Knowledge', 'London, United Kingdom');
+        ->and(data_get($contactSplit, 'address_lines'))->toContain('Wayside Vans', 'Oban')
+        ->and(data_get($contactSplit, 'opening_rows'))->toHaveCount(2)
+        ->and(data_get($contactSplit, 'answer_time'))->toBe('Within one working day.');
 
     $formBuilderPath = realpath(__DIR__ . '/../../../form-builder');
     throw_unless(is_string($formBuilderPath), RuntimeException::class, 'Expected the Form Builder package path.');

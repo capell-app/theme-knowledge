@@ -5,6 +5,7 @@ declare(strict_types=1);
 return [
     'docs_sidebar_area' => 'Knowledge sidebar',
     'footer' => 'Footer',
-    'footer_note' => 'Fieldnote Knowledge. Developer documentation built to be searched, read, and trusted.',
+    // Empty on purpose. A project's own copy of the footer view from before 1.0.67 prints it on every page.
+    'footer_note' => '',
     'primary_navigation' => 'Primary navigation',
 ];
