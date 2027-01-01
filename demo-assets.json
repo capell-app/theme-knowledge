@@ -30,7 +30,8 @@
                 "kind": "photograph",
                 "source": "https://commons.wikimedia.org/wiki/File:Coffee_while_camping_(Unsplash).jpg",
                 "maker": "Brandi Redd",
-                "subject": "A camping stove boiling a pot of water, cut from a wider photograph; lettering on the gas bottle and boxes is softened",
+                "subject": "A camping stove boiling a pot of water",
+                "edits": "Cut from a wider photograph; lettering on the gas bottle and boxes is softened",
                 "retrievedAt": "2026-12-24"
             }
         },

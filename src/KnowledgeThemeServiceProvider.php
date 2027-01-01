@@ -140,6 +140,7 @@ final class KnowledgeThemeServiceProvider extends AbstractThemeServiceProvider
             assets: ['css' => PackagedThemeStylesheet::publicPath(self::THEME_KEY)],
             runtime: FrontendRuntime::Blade,
             frontend: [
+                'colourUses' => ['primaryColor' => 'capell-theme-knowledge::theme.primary_colour_use'],
                 'runtime' => ['uses_foundation_script' => true],
                 'editor' => StandardThemeEditorSchema::withExtraTokens(
                     groups: ['identity' => ['docsNavigation']],
@@ -164,7 +165,7 @@ final class KnowledgeThemeServiceProvider extends AbstractThemeServiceProvider
     {
         $this->loadTranslationsFrom(__DIR__ . '/../resources/lang', 'capell-theme-knowledge');
 
-        $this->registerWidgetPickerCopy('capell-theme-knowledge', 'Knowledge', array_column(WidgetComponentEnum::cases(), 'value', 'name'), static fn (string $key, string $field): mixed => trans('capell-theme-knowledge::widget_picker.' . $key . '.' . $field), array_combine(array_column(WidgetComponentEnum::cases(), 'name'), array_map(static fn (WidgetComponentEnum $widget): string => $widget->icon(), WidgetComponentEnum::cases())));
+        $this->registerWidgetPickerCopy('capell-theme-knowledge', 'Knowledge', array_column(WidgetComponentEnum::cases(), 'value', 'name'), static fn (string $key, string $field): mixed => trans('capell-theme-knowledge::widget_picker.' . $key . '.' . $field), array_combine(array_column(WidgetComponentEnum::cases(), 'name'), array_map(static fn (WidgetComponentEnum $widget): string => $widget->icon(), WidgetComponentEnum::cases())), []);
 
         $this->registerThemeViewNamespace('capell-theme-knowledge', __DIR__ . '/../resources/views');
 

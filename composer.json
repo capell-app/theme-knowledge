@@ -5,10 +5,10 @@
     "license": "MIT",
     "require": {
         "php": "^8.4",
-        "capell-app/core": "^1.0.100",
-        "capell-app/theme-foundation": "^1.0.66",
+        "capell-app/core": "^1.0.101",
+        "capell-app/theme-foundation": "^1.0.67",
         "capell-app/frontend": "^1.0",
-        "capell-app/layout-builder": "^1.0.67"
+        "capell-app/layout-builder": "^1.0.68"
     },
     "suggest": {
         "capell-app/form-builder": "Enables reader feedback and contact forms.",

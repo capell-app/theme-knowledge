@@ -71,7 +71,10 @@
             </div>
 
             @if (filled(data_get($footer, 'note')) || $legalLinks !== [])
-                <div class="rr-footer-base">
+                <div
+                    class="rr-footer-base"
+                    data-privacy-consent-place
+                >
                     @if (filled(data_get($footer, 'note')))
                         <span>{{ data_get($footer, 'note') }}</span>
                     @endif

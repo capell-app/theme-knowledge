@@ -41,7 +41,7 @@ final readonly class ResolveKnowledgeBaseIntegrationAction
             && $this->routeExists('capell-knowledge-base.article.feedback');
 
         return new KnowledgeBaseIntegrationData(
-            searchAction: $searchProvided ? route('capell-frontend.search') : '#search',
+            searchAction: $searchProvided ? $this->searchAddress() : '#search',
             searchProvided: $searchProvided,
             feedbackAction: $feedbackProvided
                 ? route('capell-knowledge-base.article.feedback', [
@@ -51,6 +51,15 @@ final readonly class ResolveKnowledgeBaseIntegrationAction
                 : null,
             feedbackProvided: $feedbackProvided,
         );
+    }
+
+    /** Of the site that is shown: a help centre below a path searches its own guides. */
+    private function searchAddress(): string
+    {
+        $switch = resolve(SearchSwitch::class);
+        $address = $switch->onThisSite($switch->resultsUrl());
+
+        return $address === $switch->resultsUrl() ? route('capell-frontend.search') : url($address);
     }
 
     private function routeExists(string $name): bool

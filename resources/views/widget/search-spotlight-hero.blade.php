@@ -1,4 +1,5 @@
 @php
+    use Capell\Core\Support\Content\PageHeading;
     use Capell\Core\Support\Security\PublicUrlSanitizer;
     use Capell\ThemeKnowledge\Support\PageHead;
 
@@ -29,7 +30,8 @@
     $hasTree = $variant !== 'compact' && $tree !== [];
     // The compact strip is only a search box and links: with neither, there is nothing to draw.
     $hasContent = $variant !== 'compact' || $searchProvided || $quickLinks !== [];
-    $articleHeading = trim((string) $widget->getMeta('heading')) ?: PageHead::title();
+    $ownHeading = trim((string) $widget->getMeta('heading'));
+    $articleHeading = $ownHeading ?: PageHead::title();
     $checkedOn = trim((string) $widget->getMeta('checkedOn'));
     $checkedBy = trim((string) $widget->getMeta('checkedBy'));
 @endphp
@@ -55,7 +57,7 @@
 
                 @if ($articleHeading !== '')
                     <{{ $headingLevel ?? 'h1' }}
-                        >{{ $articleHeading }}</{{ $headingLevel ?? 'h1' }}
+                        >{{ PageHeading::show($ownHeading === '' ? PageHead::heading() : null, $articleHeading) }}</{{ $headingLevel ?? 'h1' }}
                     >
                 @endif
 
@@ -91,6 +93,12 @@
                 @endif
             </div>
         </header>
+        {{-- Said last, so an opening that fails leaves the heading to Page content. --}}
+        @php
+            if (($headingLevel ?? 'h1') === 'h1') {
+                PageHead::standsAbovePageContent($articleHeading, $widget, $container ?? [], $widgetData ?? []);
+            }
+        @endphp
     @endif
 @elseif ($hasContent)
     <section

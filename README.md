@@ -12,7 +12,7 @@ Long guides have a page tree with folders that open and close, an On this page l
 
 - **Price and availability:** Check current availability and price on the [Capell Marketplace listing](https://capell.app/marketplace/extensions/theme-knowledge).
 - **Licence:** Published under MIT in `composer.json`.
-- **Requires:** `PHP ^8.4`, `capell-app/core ^1.0.100`, `capell-app/theme-foundation ^1.0.66`, `capell-app/frontend ^1.0`, `capell-app/layout-builder ^1.0.67`.
+- **Requires:** `PHP ^8.4`, `capell-app/core ^1.0.101`, `capell-app/theme-foundation ^1.0.67`, `capell-app/frontend ^1.0`, `capell-app/layout-builder ^1.0.68`.
 - **Install:** `composer require capell-app/theme-knowledge`.
 
 ## Quick Start
@@ -31,7 +31,7 @@ The provider registers layout areas and documentation widget keys through the sh
 
 ## Limits And Pitfalls
 
-- Install the required Capell packages at the versions in `composer.json`: `capell-app/core ^1.0.100`, `capell-app/theme-foundation ^1.0.66`, `capell-app/frontend ^1.0`, `capell-app/layout-builder ^1.0.67`.
+- Install the required Capell packages at the versions in `composer.json`: `capell-app/core ^1.0.101`, `capell-app/theme-foundation ^1.0.67`, `capell-app/frontend ^1.0`, `capell-app/layout-builder ^1.0.68`.
 - Keep public Blade and cached HTML free of authoring markers, model IDs, permissions, signed editor URLs, and lazy database queries.
 - Custom write integrations must preserve invalidation for `theme-knowledge` cache tags.
 

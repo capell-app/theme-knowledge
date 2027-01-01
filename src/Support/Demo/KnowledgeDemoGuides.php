@@ -95,7 +95,7 @@ final class KnowledgeDemoGuides
                 <li>We answer within a day and send a new hire agreement.</li>
                 <li>Both drivers bring their licences to the depot. We keep a copy and hand them straight back.</li>
             </ol>
-            <p>You can also add a driver at the desk. Allow twenty more minutes for the insurance to go through.</p>
+            <p>You can also add a driver at the desk. Allow twenty more minutes for the paperwork.</p>
             HTML);
     }
 

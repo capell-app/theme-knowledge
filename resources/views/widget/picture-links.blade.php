@@ -33,6 +33,13 @@
                             :alt="$panel['alt']"
                             :fetchpriority="$loop->first ? 'high' : null"
                         />
+                        {{-- With several links a click on the picture could mean any of them. --}}
+                        @if (count($panel['links']) === 1)
+                            <x-capell-block-library::picture-link
+                                :url="$panel['links'][0]['url']"
+                                class="-z-1"
+                            />
+                        @endif
                     @endif
 
                     @if ($panel['heading'] !== '' || $panel['links'] !== [])

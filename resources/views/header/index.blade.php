@@ -45,6 +45,7 @@
     <header class="rr-shell rr-navbar">
         <nav
             class="rr-navbar-inner"
+            data-header-row
             aria-label="{{ __('capell-theme-knowledge::generic.primary_navigation') }}"
         >
             <a
@@ -72,6 +73,7 @@
             @if (filled($ctaLabel) && filled($ctaUrl))
                 <a
                     class="rr-button rr-button-filled"
+                    data-header-part
                     href="{{ $ctaUrl }}"
                 >
                     {{ $ctaLabel }}
@@ -85,6 +87,8 @@
             !!}
         </nav>
     </header>
+
+    @include('capell-theme-foundation::theme.partials.header-fit')
 @endif
 
 <span

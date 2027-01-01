@@ -60,7 +60,7 @@ final class SeedKnowledgeDemoSectionsAction
         $this->fill('docs-faq-section-homepage-1', $languages, $site, 'What people ask before a weekend away', items: [
             ['Can I bring the dog?', 'Yes, in eleven of our nineteen vans. Tell us when you book. Bring a towel, because wet dog is hard to wash out of a seat.', []],
             ['Is there a toilet on board?', 'The four-berth vans have one in the locker behind the driver. The two-berth vans do not, but every site on our map does.', []],
-            ['Am I insured in Ireland?', 'Yes, north and south, and on the ferry. Tell us before you go, so that we can put it on your hire agreement.', []],
+            ['Can we take the van to Ireland?', 'Ask us before you book, so that we can put it on your hire agreement. [Say here what your insurance covers, and where.]', []],
             ['How far will a full tank take us?', 'About 400 miles, or Oban to Durness and back. Fill up before Ullapool. After that, stations are far apart and close at six.', []],
             ['Can we park on a beach overnight?', 'No. The sand is soft, and the tide does not wait. Ask us for the nearest site with a view of the sea.', []],
         ]);

@@ -39,7 +39,7 @@ final class PictureLinks
             $upload = self::text(data_get($item, 'pictureUpload'));
             $panel = [
                 'heading' => self::text(data_get($item, 'heading')),
-                'picture' => PublicUrlSanitizer::sanitize($upload !== '' ? Storage::disk(self::DISK)->url($upload) : data_get($item, 'picture')),
+                'picture' => PublicUrlSanitizer::sanitize($upload !== '' ? self::uploaded($upload) : data_get($item, 'picture')),
                 'alt' => self::text(data_get($item, 'pictureAlt')),
                 'position' => self::position(data_get($item, 'pictureFocus')),
                 'links' => array_slice($links, 0, self::MOST_LINKS),
@@ -62,5 +62,14 @@ final class PictureLinks
     private static function text(mixed $value): string
     {
         return is_string($value) ? trim($value) : '';
+    }
+
+    /** Without the site's own address in front: Core refuses a full one on a site without https. */
+    private static function uploaded(string $path): string
+    {
+        $address = Storage::disk(self::DISK)->url($path);
+        $site = rtrim(url('/'), '/') . '/';
+
+        return str_starts_with($address, $site) ? '/' . substr($address, strlen($site)) : $address;
     }
 }

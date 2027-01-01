@@ -2,8 +2,21 @@
 
 ## Unreleased
 
+- The form of a widget no longer offers words, buttons or a picture that its page does not show. What was already filled in stays.
+- An uploaded picture shows on a site without https too. Visitors saw none there.
+- With Privacy Centre, the **Cookie settings** link stands with the legal links at the foot of the page.
+- The search box of a help centre below a path searches its own guides.
+- The whole page has one ground, light and dark: the header, the opening, the text, the search page and the footer. In dark mode the page was brown between a blue header and footer. A page colour you chose stays.
+- A click on a tall picture with one link opens that link. With several links the picture leads nowhere, because it could mean any of them. Needs Layout Builder 1.0.68 or later.
+- The title of a page is never too large for its column. A long word could break in the middle.
+- The header stays on one line with a long name or long menu words. What does not fit goes into the menu, the button too.
+- Requires Theme Foundation 1.0.67 or later, which has a class this theme uses.
+- The sample no longer says that travellers are insured in Ireland. The answer has a gap in square brackets to fill in.
+- The title of a guide stands once when **Page content** follows the opening of the guide.
+- The big heading of an article shows the formatting the page's title was given with **Edit as HTML**.
 - An email address in the footer goes onto the next line after its @ or a dot. On a window 1024 px wide it was cut in the middle of a word. A link of two lines has the same space around it as a link of one.
 - On a contact page the words stand beside the picture on a wide window. The sample contact page shows opening hours and how soon an answer comes.
+- The colours window of the visual editor says what **Primary colour** is for: the dark bands, the buttons on pale sections and the tint behind panels.
 - The form of a section shows its words, links and pictures first. Style and the small line are under **Look**. The page menu, the example and the last check of a guide each have a group of their own that says what it holds.
 - The suggestions on an error page line up with the rest of the page. They could touch the edge of the window.
 - The text under the heading of a content listing takes the theme's own colour in every presentation. In the grid, the rows and the masonry it could be too pale on a page colour you chose yourself.
@@ -34,7 +47,6 @@
 - Every page shows the site's own name, logo, menus, footer text, contact details and social links. The footer no longer names the sample company, and a block without entries is left out.
 - The theme's own styles work as soon as it is applied, without building the front end again, and the site's own stylesheet stays linked.
 - The logo suits the colour behind it. On a dark header or footer your inverted logo is shown. Without one, the ordinary logo stands on a white plate.
-- Requires Theme Foundation 1.0.66 or later, which has a class this theme uses.
 - A wide screen shows one menu. The phone menu stood as plain text beside it.
 - The contents list beside an article marks the part being read. Its script was never loaded.
 - A header or footer container hidden in Layout Builder leaves its navigation and footer links out of the page.

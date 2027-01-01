@@ -101,6 +101,45 @@ html:not(.dark) .site-logo--light-mode-on-black,
     }
 }
 /*
+ * One column for a whole page of a child theme. Its sections have a width and side space of their own, and the site's
+ * header and footer, the opening of a page, the breadcrumb and Foundation's widgets start and end on the same lines.
+ * A theme names both as --site-column and --site-gutter. A width that an owner chose has another class and stays.
+ */
+:is(
+        .capell-product-header__inner,
+        .capell-product-footer > div,
+        .capell-footer-sub-footer > div,
+        .widget > div,
+        .hero-item div,
+        .search-main
+    ).px-\[6\%\].xl\:container {
+    margin-inline: auto;
+    max-width: var(--site-column);
+    padding-inline: var(--site-gutter);
+    width: 100%;
+}
+
+/* Under a breadcrumb the page's text follows at once, without the space it needs under a header. */
+.capell-widget-runtime:has(.capell-page-breadcrumbs)
+    + .capell-widget-runtime
+    .capell-page-content
+    > div {
+    padding-block-start: 0;
+}
+
+/* The big opening of a page takes these when nobody chose colours for it. */
+body:has(.rco-shell, .rr-shell, .dps-shell, .eser-shell) {
+    --site-opening-paper: var(--foundation-page-bg);
+    --site-opening-accent: var(--foundation-primary-action);
+    --site-opening-ink: var(--foundation-heading-fg);
+}
+
+/* Knowledge's column; the other themes name theirs in their own stylesheet. */
+body:has(.rr-shell) {
+    --site-column: 90rem;
+    --site-gutter: clamp(1.25rem, 4.45vw, 4rem);
+}
+/*
  * A plate behind the site's logo, for a background the logo was not drawn for.
  * SiteLogos (PHP) decides which logo a page shows in light and in dark mode, and
  * adds these names when the site has no version for that background.
@@ -662,8 +701,7 @@ html:not(.dark) .site-logo--light-mode-on-black,
     text-decoration: none;
 }
 
-.capell-mobile-nav__panel a:hover,
-.capell-mobile-nav__panel a[aria-current='page'] {
+.capell-mobile-nav__panel a:hover {
     background: color-mix(
         in srgb,
         var(--theme-primary, currentColor) 9%,
@@ -673,7 +711,8 @@ html:not(.dark) .site-logo--light-mode-on-black,
 }
 
 .capell-mobile-nav__panel a[aria-current='page'] {
-    box-shadow: inset 3px 0 0 var(--theme-primary, currentColor);
+    color: var(--theme-primary, currentColor);
+    font-weight: 750;
 }
 
 .capell-mobile-nav__cta {
@@ -701,9 +740,41 @@ html:not(.dark) .site-logo--light-mode-on-black,
     margin-inline-start: 0.8rem;
 }
 
-/* ---------- Wide-screen sub-menu ---------- */
-.capell-submenu {
+/* Its name is a link; the arrow at the end of the line opens the list below. */
+.capell-mobile-nav__item {
     position: relative;
+}
+
+.capell-mobile-nav__item > .capell-mobile-nav__name {
+    padding-inline-end: 3.5rem;
+}
+
+.capell-mobile-nav__name
+    + .capell-mobile-nav__group
+    > .capell-mobile-nav__group-toggle {
+    inline-size: 3rem;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    justify-content: center;
+    padding: 0;
+    position: absolute;
+}
+
+/* ---------- Wide-screen sub-menu ---------- */
+.capell-submenu-item {
+    align-items: center;
+    display: flex;
+    position: relative;
+}
+
+.capell-submenu-item > .capell-submenu__name {
+    padding-inline-end: 0.25rem;
+}
+
+.capell-submenu__name + .capell-submenu > .capell-submenu__toggle {
+    justify-content: center;
+    min-inline-size: 1.75rem;
+    padding-inline: 0.25rem;
 }
 
 .capell-submenu__toggle {
@@ -896,8 +967,9 @@ body:has(.rr-shell) {
 .dark .rr-shell,
 .dark body:has(.rr-shell) {
     color-scheme: dark;
-    --rr-paper: var(--foundation-page-bg);
-    --rr-ink: var(--foundation-heading-fg);
+    --rr-dusk: color-mix(in oklab, var(--rr-sea) 62%, #08090b);
+    --rr-paper: var(--site-dark-page, var(--rr-dusk));
+    --rr-ink: rgb(var(--color-heading, 245 245 244));
     --rr-mist: color-mix(in srgb, var(--rr-ink) 9%, var(--rr-paper));
     --rr-sea: #0b1730;
     --rr-night: #1a1530;
@@ -946,7 +1018,8 @@ body:has(.rr-shell) {
     --rr-danger: #ff9d91;
 }
 
-/* Foundation's page widgets on this theme's paper take this theme's colours. */
+/* The whole page, and Foundation's widgets on this theme's paper, take this theme's colours. */
+body:has(.rr-shell),
 .rr-shell :is(.widget, .capell-asset-banners) {
     --foundation-page-bg: var(--rr-paper);
     --foundation-surface-bg: var(--rr-paper);
@@ -1006,7 +1079,11 @@ body:has(.rr-shell) .capell-standard-page-content :is(h1, h2, h3, h4) {
 
 .rr-shell h1,
 body:has(.rr-shell) .capell-standard-page-content > h1 {
-    font-size: calc(clamp(2.25rem, 3.75vw, 3.375rem) * var(--rr-heading-scale));
+    /* Never larger than its own column has room for, so a long word keeps in one piece. */
+    font-size: min(
+        calc(clamp(2.25rem, 3.75vw, 3.375rem) * var(--rr-heading-scale)),
+        11cqi
+    );
     line-height: 1.08;
 }
 
@@ -1192,6 +1269,14 @@ body:has(.rr-shell) .theme-contact-split h2 {
     color: var(--rr-ink);
     font-size: 1.125rem;
     min-block-size: 2.75rem;
+}
+
+.rr-navbar .capell-mobile-nav__panel a[aria-current='page'] {
+    color: var(--rr-accent-text);
+}
+
+.rr-navbar .capell-mobile-nav__panel a.rr-button-filled {
+    color: var(--rr-on-button);
 }
 
 .rr-navbar .capell-mobile-nav__panel a.capell-mobile-nav__cta {
@@ -1485,6 +1570,12 @@ body:has(.rr-shell) .theme-contact-split h2 {
     );
     min-width: 0;
     padding: 5rem var(--rr-gutter) 1rem;
+    pointer-events: none;
+}
+
+/* The shade above the words belongs to the picture, so a click there reaches its link. */
+.rr-door-words > * {
+    pointer-events: auto;
 }
 
 .rr-door-plain {
@@ -1719,10 +1810,10 @@ body:has(.rr-shell)
     :is(
         .capell-modern-testimonials,
         .capell-modern-process-steps,
-        .capell-modern-faq-section,
-        .capell-widget-default
+        .capell-modern-faq-section
     )
-    > div {
+    /* Named by its classes too: the shared column would add the side space a second time. */
+    > :is(div, .px-\[6\%\].xl\:container) {
     max-width: none;
     padding-inline: 0;
 }

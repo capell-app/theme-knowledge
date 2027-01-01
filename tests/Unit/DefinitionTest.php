@@ -15,6 +15,8 @@ use Capell\FoundationTheme\Support\Demo\ThemeDemoPageDefinition;
 use Capell\ThemeKnowledge\KnowledgeThemeServiceProvider;
 use Capell\ThemeKnowledge\Support\Demo\KnowledgeDemoContent;
 
+require_once dirname(__DIR__, 3) . '/theme-foundation/tests/Support/CaptureTokenAssertions.php';
+
 it('defines the docs theme contract', function (): void {
     $definition = KnowledgeThemeServiceProvider::definition();
 
@@ -32,17 +34,21 @@ it('defines the docs theme contract', function (): void {
     expect($presetKeys)->toBe(['knowledge', 'late-edition']);
 });
 
+// Outcome: a visitor in the dark reads pale words on dark paper, with a contrast of at least 7 to 1.
 it('keeps the late edition preset readable and backed by a real dark palette', function (): void {
     $definition = KnowledgeThemeServiceProvider::definition();
     $darkPreset = $definition->presets[1];
     $css = (string) file_get_contents(dirname(__DIR__, 2) . '/resources/css/theme-knowledge.css');
-    $contrastIssues = (new ThemeTokenRenderer)->contrastIssues((new BrandProfileData)->merge($darkPreset->values));
+    $profile = (new BrandProfileData)->merge($darkPreset->values);
+    $contrastIssues = (new ThemeTokenRenderer)->contrastIssues($profile);
+    $shell = captureCssDeclarations($css, '.dark .rr-shell');
+    $tokens = [...$profile->tokens(), ...$shell];
+    $paper = captureTokenRgb($shell['--rr-paper'], $tokens);
 
     expect($contrastIssues)
         ->toBe([])
-        ->and($css)->toContain('.dark .rr-shell')
-        ->and($css)->toContain('--rr-paper: var(--foundation-page-bg);')
-        ->and($css)->toContain('--rr-ink: var(--foundation-heading-fg);');
+        ->and(captureContrast([255, 255, 255], $paper))->toBeGreaterThanOrEqual(10)
+        ->and(captureContrast(captureTokenRgb($shell['--rr-ink'], $tokens), $paper))->toBeGreaterThanOrEqual(7);
 });
 
 it('uses the shared contact split with an honest optional form path', function (): void {

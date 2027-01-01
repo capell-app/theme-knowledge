@@ -5,9 +5,9 @@
         "default": {
             "source": {
                 "ref": "HEAD",
-                "commit": "163cd891930cc957147f06ed2873a5bc85185cee",
+                "commit": "13a962f7a6c0e0be266f4b603c93f171c05a8bf1",
                 "providers": {
-                    "KnowledgeThemeServiceProvider.php": "7c8b281bc4f30ac060b73403a72da04a526e6e727e9160fc26d82aa92624afc1",
+                    "KnowledgeThemeServiceProvider.php": "4a9ea9f1dc5e8781a90cd34ba8e0205fc7248fe693c1aa6d6304b27acd4c5c00",
                     "Providers/ConsoleServiceProvider.php": "b0690c07f8e02b167abc125ec624a0bdd4fcb39a9d77fceed2f4e87f644f6192"
                 },
                 "configure": null
@@ -361,6 +361,9 @@
                                     "description": "For help sites, with large picture links, plain guides and a number to ring.",
                                     "extends": "default",
                                     "frontend": {
+                                        "colourUses": {
+                                            "primaryColor": "capell-theme-knowledge::theme.primary_colour_use"
+                                        },
                                         "editor": {
                                             "groups": {
                                                 "identity": ["docsNavigation"],
@@ -560,6 +563,7 @@
                                         }
                                     }
                                 ],
+                                "source": "written",
                                 "words": [
                                     "<package:theme-foundation>/src/Support/Providers/RegistersWidgetPickerCopy.php",
                                     "static Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider():string",
@@ -600,6 +604,7 @@
                                         }
                                     }
                                 ],
+                                "source": "written",
                                 "words": [
                                     "<package:theme-foundation>/src/Support/Providers/RegistersWidgetPickerCopy.php",
                                     "static Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider():string",
@@ -640,6 +645,7 @@
                                         }
                                     }
                                 ],
+                                "source": "written",
                                 "words": [
                                     "<package:theme-foundation>/src/Support/Providers/RegistersWidgetPickerCopy.php",
                                     "static Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider():string",
@@ -680,6 +686,7 @@
                                         }
                                     }
                                 ],
+                                "source": "written",
                                 "words": [
                                     "<package:theme-foundation>/src/Support/Providers/RegistersWidgetPickerCopy.php",
                                     "static Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider():string",
@@ -720,6 +727,7 @@
                                         }
                                     }
                                 ],
+                                "source": "written",
                                 "words": [
                                     "<package:theme-foundation>/src/Support/Providers/RegistersWidgetPickerCopy.php",
                                     "static Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider():string",
@@ -760,6 +768,7 @@
                                         }
                                     }
                                 ],
+                                "source": "written",
                                 "words": [
                                     "<package:theme-foundation>/src/Support/Providers/RegistersWidgetPickerCopy.php",
                                     "static Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider():string",
@@ -800,6 +809,7 @@
                                         }
                                     }
                                 ],
+                                "source": "written",
                                 "words": [
                                     "<package:theme-foundation>/src/Support/Providers/RegistersWidgetPickerCopy.php",
                                     "static Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider():string",
@@ -840,6 +850,7 @@
                                         }
                                     }
                                 ],
+                                "source": "written",
                                 "words": [
                                     "<package:theme-foundation>/src/Support/Providers/RegistersWidgetPickerCopy.php",
                                     "static Capell\\ThemeKnowledge\\KnowledgeThemeServiceProvider():string",
@@ -851,6 +862,16 @@
                                     }
                                 ]
                             }
+                        },
+                        "drawn": {
+                            "capell.widget.docs.api-reference-parameter-table": [],
+                            "capell.widget.docs.callout-admonition-system": [],
+                            "capell.widget.docs.doc-tree-sidebar": [],
+                            "capell.widget.docs.feedback-footer": [],
+                            "capell.widget.docs.in-article-toc-scroll-spy": [],
+                            "capell.widget.docs.picture-links": [],
+                            "capell.widget.docs.search-spotlight-hero": [],
+                            "capell.widget.docs.version-changelog-surfaces": []
                         }
                     }
                 },

@@ -1,4 +1,5 @@
 @import '../../../theme-foundation/resources/css/theme/site-chrome.css';
+@import '../../../theme-foundation/resources/css/theme/site-column.css';
 @import '../../../theme-foundation/resources/css/theme/chrome.css';
 
 /*
@@ -81,8 +82,9 @@ body:has(.rr-shell) {
 .dark .rr-shell,
 .dark body:has(.rr-shell) {
     color-scheme: dark;
-    --rr-paper: var(--foundation-page-bg);
-    --rr-ink: var(--foundation-heading-fg);
+    --rr-dusk: color-mix(in oklab, var(--rr-sea) 62%, #08090b);
+    --rr-paper: var(--site-dark-page, var(--rr-dusk));
+    --rr-ink: rgb(var(--color-heading, 245 245 244));
     --rr-mist: color-mix(in srgb, var(--rr-ink) 9%, var(--rr-paper));
     --rr-sea: #0b1730;
     --rr-night: #1a1530;
@@ -131,7 +133,8 @@ body:has(.rr-shell) {
     --rr-danger: #ff9d91;
 }
 
-/* Foundation's page widgets on this theme's paper take this theme's colours. */
+/* The whole page, and Foundation's widgets on this theme's paper, take this theme's colours. */
+body:has(.rr-shell),
 .rr-shell :is(.widget, .capell-asset-banners) {
     --foundation-page-bg: var(--rr-paper);
     --foundation-surface-bg: var(--rr-paper);
@@ -191,7 +194,11 @@ body:has(.rr-shell) .capell-standard-page-content :is(h1, h2, h3, h4) {
 
 .rr-shell h1,
 body:has(.rr-shell) .capell-standard-page-content > h1 {
-    font-size: calc(clamp(2.25rem, 3.75vw, 3.375rem) * var(--rr-heading-scale));
+    /* Never larger than its own column has room for, so a long word keeps in one piece. */
+    font-size: min(
+        calc(clamp(2.25rem, 3.75vw, 3.375rem) * var(--rr-heading-scale)),
+        11cqi
+    );
     line-height: 1.08;
 }
 
@@ -377,6 +384,14 @@ body:has(.rr-shell) .theme-contact-split h2 {
     color: var(--rr-ink);
     font-size: 1.125rem;
     min-block-size: 2.75rem;
+}
+
+.rr-navbar .capell-mobile-nav__panel a[aria-current='page'] {
+    color: var(--rr-accent-text);
+}
+
+.rr-navbar .capell-mobile-nav__panel a.rr-button-filled {
+    color: var(--rr-on-button);
 }
 
 .rr-navbar .capell-mobile-nav__panel a.capell-mobile-nav__cta {
@@ -670,6 +685,12 @@ body:has(.rr-shell) .theme-contact-split h2 {
     );
     min-width: 0;
     padding: 5rem var(--rr-gutter) 1rem;
+    pointer-events: none;
+}
+
+/* The shade above the words belongs to the picture, so a click there reaches its link. */
+.rr-door-words > * {
+    pointer-events: auto;
 }
 
 .rr-door-plain {
@@ -904,10 +925,10 @@ body:has(.rr-shell)
     :is(
         .capell-modern-testimonials,
         .capell-modern-process-steps,
-        .capell-modern-faq-section,
-        .capell-widget-default
+        .capell-modern-faq-section
     )
-    > div {
+    /* Named by its classes too: the shared column would add the side space a second time. */
+    > :is(div, .px-\[6\%\].xl\:container) {
     max-width: none;
     padding-inline: 0;
 }
